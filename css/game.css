@@ -1,0 +1,88 @@
+:root {
+  --game-bg: #080c14;
+  --game-panel: #101827;
+  --game-cyan: #67e8f9;
+  --game-pink: #ff4d8d;
+  --game-gold: #ffd166;
+}
+
+.game-page {
+  background: var(--game-bg);
+  color: #edf7ff;
+}
+.game-page .site-header {
+  background: rgba(8, 12, 20, 0.96);
+  border-bottom-color: rgba(103, 232, 249, 0.14);
+}
+.game-page .brand-mark { background: var(--game-cyan); color: #081019; box-shadow: 0 0 20px rgba(103, 232, 249, 0.35); }
+.game-page .nav-link { color: #aeb7c5; }
+.game-page .nav-link:hover, .game-page .nav-link.active { color: #fff; }
+.game-page .nav-link::after { background: var(--game-cyan); }
+.game-page .nav-toggle span { background: #edf7ff; }
+.game-page .nav-links { background: #101827; border-color: rgba(103, 232, 249, 0.18); }
+.game-main {
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(55, 91, 138, 0.18), transparent 36%),
+    linear-gradient(180deg, #080c14, #050710);
+}
+.arena-shell {
+  width: min(1120px, 100%);
+}
+#fight-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 10px;
+  background: #101827;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(103, 232, 249, 0.04);
+  touch-action: manipulation;
+}
+.touch-controls {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  user-select: none;
+  touch-action: none;
+}
+.touch-movement, .touch-actions { display: flex; gap: 8px; }
+.touch-controls button {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  border-radius: 50%;
+  background: rgba(16, 24, 39, 0.96);
+  color: #edf7ff;
+  font: 800 0.78rem/1 system-ui, sans-serif;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+.touch-controls button:active,
+.touch-controls button.pressed {
+  transform: translateY(2px);
+  background: var(--game-cyan);
+  color: #081019;
+}
+.touch-controls .hook { border-color: rgba(255, 209, 102, 0.5); }
+.touch-controls .uppercut { border-color: rgba(255, 77, 141, 0.55); }
+.game-page .site-footer { background: #080c14; border-top-color: rgba(103, 232, 249, 0.14); }
+.game-page .footer-inner p { color: #8d99aa; }
+.game-page .github-link { border-color: rgba(103, 232, 249, 0.22); color: #edf7ff; }
+.game-page .github-link:hover { background: var(--game-cyan); color: #081019; }
+
+@media (max-width: 800px) {
+  .game-main { padding: 12px 8px 18px; }
+  .touch-controls { display: flex; }
+  .touch-movement { flex-direction: column; }
+  .touch-controls button { width: 48px; height: 48px; }
+  .touch-actions { justify-content: flex-end; flex-wrap: wrap; max-width: 240px; }
+}
+@media (max-width: 480px) {
+  .touch-controls button { width: 44px; height: 44px; font-size: 0.68rem; }
+  .touch-actions { max-width: 210px; }
+  .touch-movement { gap: 6px; }
+}

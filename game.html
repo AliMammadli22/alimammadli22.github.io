@@ -27,6 +27,7 @@
         <a class="nav-link" href="about.html">About</a>
         <a class="nav-link" href="projects.html">Projects</a>
         <a class="nav-link active" href="game.html">Play 🥊</a>
+        <a class="nav-link" href="contact.html">Contact</a>
       </div>
     </nav>
   </header>
@@ -41,9 +42,7 @@
           </div>
         </div>
         <div class="toolbar-actions">
-          <button class="game-button sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
-          <button class="game-button skip-button" type="button">Skip - show all chapters</button>
-          <button class="game-button restart-button" type="button">Restart</button>
+          <button class="game-menu-button" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
         </div>
       </div>
       <div class="arena-canvas-wrap">
@@ -77,6 +76,26 @@
       </div>
     </section>
   </main>
+
+  <div class="game-poster-menu open" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+    <div class="game-poster-card">
+      <p class="poster-kicker"><span>★</span> CAREER FIGHT <span>★</span></p>
+      <h2 id="game-menu-title"><span class="poster-title-star">★</span><span class="poster-title-lines">ALI<br>MAMMADLI</span><span class="poster-title-star">★</span></h2>
+      <p class="poster-subtitle">5 Punches, 5 Chapters</p>
+      <div class="poster-actions">
+        <button class="poster-button poster-primary poster-start" type="button">START</button>
+        <button class="poster-button poster-resume" type="button" hidden>RESUME</button>
+        <div class="sound-controls">
+          <label for="game-volume">Volume</label>
+          <input id="game-volume" type="range" min="0" max="100" value="70" aria-describedby="game-volume-value">
+          <output id="game-volume-value" for="game-volume">70%</output>
+        </div>
+        <button class="poster-button poster-skip" type="button">SKIP CHAPTERS</button>
+        <button class="poster-button poster-restart" type="button">RESTART</button>
+        <p class="how-to-play">Click or tap the bag (or press Space) to punch.</p>
+      </div>
+    </div>
+  </div>
 
   <div class="card-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">

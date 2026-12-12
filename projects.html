@@ -25,38 +25,66 @@
         <a class="nav-link" href="about.html">About</a>
         <a class="nav-link active" href="projects.html">Projects</a>
         <a class="nav-link" href="game.html">Play 🥊</a>
+        <a class="nav-link" href="contact.html">Contact</a>
       </div>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <p class="eyebrow">My portfolio</p>
-        <h1>Projects</h1>
-        <p class="page-intro">A collection of work, experiments, and ideas.</p>
-      </div>
-    </section>
-
     <section class="section">
       <div class="container">
-        <div class="project-grid project-grid-full">
-          <article class="project-card fade-in">
-            <div class="project-image project-image-one" role="img" aria-label="Project placeholder"></div>
-            <div class="project-content"><p class="project-tag">Category</p><h3>Project One</h3><p>Write a short summary of this project, including the technologies used and the outcome.</p><a class="text-link" href="#" aria-label="View Project One">View project <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="projects-heading">
+          <p class="eyebrow">My portfolio</p>
+          <h1>Projects</h1>
+        </div>
+        <div class="project-grid project-grid-full" id="project-grid">
+          <article class="project-card fade-in" data-project="0" tabindex="0" role="button" aria-label="View details for Project 1: Logic Gates">
+            <img class="project-card-image" src="images/project1-logic-gates.png" alt="Project 1: Logic Gates">
+            <div class="project-content">
+              <h3>Project 1: Logic Gates</h3>
+              <p class="project-subtitle">Exploring the foundations of digital technology</p>
+              <div class="keyword-pills"><span>Digital Logic</span><span>Electronics</span><span>Video Presentation</span></div>
+              <span class="view-details">View details <b aria-hidden="true">&rarr;</b></span>
+            </div>
           </article>
-          <article class="project-card fade-in">
-            <div class="project-image project-image-two" role="img" aria-label="Project placeholder"></div>
-            <div class="project-content"><p class="project-tag">Category</p><h3>Project Two</h3><p>Write a short summary of this project, including the technologies used and the outcome.</p><a class="text-link" href="#" aria-label="View Project Two">View project <span aria-hidden="true">&rarr;</span></a></div>
+          <article class="project-card fade-in" data-project="1" tabindex="0" role="button" aria-label="View details for Project 2: Hour of Code, Teaching Kids to Code">
+            <img class="project-card-image" src="images/project2-hour-of-code.png" alt="Project 2: Hour of Code, Teaching Kids to Code">
+            <div class="project-content">
+              <h3>Project 2: Hour of Code, Teaching Kids to Code</h3>
+              <p class="project-subtitle">A first step for future programmers</p>
+              <div class="keyword-pills"><span>Education</span><span>Volunteering</span><span>MakeCode Arcade</span><span>Teamwork</span></div>
+              <span class="view-details">View details <b aria-hidden="true">&rarr;</b></span>
+            </div>
           </article>
-          <article class="project-card fade-in">
-            <div class="project-image project-image-three" role="img" aria-label="Project placeholder"></div>
-            <div class="project-content"><p class="project-tag">Category</p><h3>Project Three</h3><p>Write a short summary of this project, including the technologies used and the outcome.</p><a class="text-link" href="#" aria-label="View Project Three">View project <span aria-hidden="true">&rarr;</span></a></div>
+          <article class="project-card fade-in" data-project="2" tabindex="0" role="button" aria-label="View details for Project 3: Line-Following Robot">
+            <img class="project-card-image" src="images/project3-robotics.png" alt="Project 3: Line-Following Robot">
+            <div class="project-content">
+              <h3>Project 3: Line-Following Robot</h3>
+              <p class="project-subtitle">Turning code into motion</p>
+              <div class="keyword-pills"><span>JavaScript</span><span>Robotics</span><span>Sensors</span></div>
+              <span class="view-details">View details <b aria-hidden="true">&rarr;</b></span>
+            </div>
           </article>
         </div>
       </div>
     </section>
   </main>
+
+  <div class="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-hidden="true">
+    <div class="project-modal-card">
+      <button class="project-modal-close" type="button" aria-label="Close project details">&times;</button>
+      <button class="project-modal-arrow project-modal-prev" type="button" aria-label="Previous project">&larr;</button>
+      <button class="project-modal-arrow project-modal-next" type="button" aria-label="Next project">&rarr;</button>
+      <div class="project-modal-image-wrap"><img id="project-modal-image" src="" alt=""></div>
+      <div class="project-modal-copy">
+        <h2 id="project-modal-title"></h2>
+        <p class="project-modal-subtitle"></p>
+        <p class="project-modal-description"></p>
+        <div class="keyword-pills project-modal-pills"></div>
+        <a class="video-button" href="#" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&#9654;</span> Watch the video</a>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container footer-inner">

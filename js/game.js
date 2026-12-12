@@ -48,7 +48,9 @@
     leaving: false,
     complete: false,
     fade: 1,
-    modalIndex: 0
+    modalIndex: 0,
+    menuOpen: true,
+    volume: 70
   };
 
   let width = 960;
@@ -56,6 +58,8 @@
   let dpr = 1;
   let lastTime = performance.now();
   let audioContext = null;
+  const savedVolume = Number(localStorage.getItem("boxing-volume"));
+  if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 100) state.volume = savedVolume;
 
   const gymImage = new Image();
   const bagImage = new Image();
@@ -118,7 +122,7 @@
     filter.type = "lowpass";
     filter.frequency.value = 520 + Math.random() * 180;
     const noiseGain = audioContext.createGain();
-    noiseGain.gain.setValueAtTime(0.18, now);
+    noiseGain.gain.setValueAtTime(0.18 * state.volume / 100, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
     noise.connect(filter);
     filter.connect(noiseGain);
@@ -130,7 +134,7 @@
     thump.type = "sine";
     thump.frequency.setValueAtTime(72 + Math.random() * 18, now);
     thump.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-    thumpGain.gain.setValueAtTime(0.34, now);
+    thumpGain.gain.setValueAtTime(0.34 * state.volume / 100, now);
     thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
     thump.connect(thumpGain);
     thumpGain.connect(audioContext.destination);
@@ -141,7 +145,7 @@
     const rattleGain = audioContext.createGain();
     rattle.type = "square";
     rattle.frequency.setValueAtTime(900 + Math.random() * 300, now);
-    rattleGain.gain.setValueAtTime(0.018, now);
+    rattleGain.gain.setValueAtTime(0.018 * state.volume / 100, now);
     rattleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
     rattle.connect(rattleGain);
     rattleGain.connect(audioContext.destination);
@@ -672,6 +676,7 @@
   }
 
   function update(dt) {
+    if (state.menuOpen) return;
     if (state.finale) {
       state.finaleTime += dt;
       if (state.leaving) {
@@ -750,6 +755,7 @@
   const arena = document.querySelector(".arena-canvas-wrap");
   if (arena) {
     arena.addEventListener("pointerdown", (event) => {
+      if (state.menuOpen) return;
       if (state.finale && state.canContinue) {
         continueFinale();
         return;
@@ -769,6 +775,7 @@
   }
 
   window.addEventListener("keydown", (event) => {
+    if (state.menuOpen) return;
     if (state.finale && state.canContinue && (event.code === "Space" || event.key === "Enter")) {
       event.preventDefault();
       if (!event.repeat) continueFinale();
@@ -780,14 +787,54 @@
     }
   });
 
-  document.querySelector(".restart-button")?.addEventListener("click", restart);
   document.querySelector(".restart-button-finale")?.addEventListener("click", restart);
-  document.querySelector(".skip-button")?.addEventListener("click", skipToFinale);
-  document.querySelector(".sound-toggle")?.addEventListener("click", (event) => {
-    state.muted = !state.muted;
-    event.currentTarget.textContent = state.muted ? "Sound: Off" : "Sound: On";
-    event.currentTarget.setAttribute("aria-pressed", String(!state.muted));
+  const gameMenu = document.querySelector(".game-poster-menu");
+  const startButton = document.querySelector(".poster-start");
+  const resumeButton = document.querySelector(".poster-resume");
+  const skipButton = document.querySelector(".poster-skip");
+  const posterRestart = document.querySelector(".poster-restart");
+  const volumeSlider = document.querySelector("#game-volume");
+
+  function openGameMenu(paused) {
+    state.menuOpen = true;
+    if (startButton) startButton.hidden = paused;
+    if (resumeButton) resumeButton.hidden = !paused;
+    if (posterRestart) posterRestart.hidden = !paused;
+    if (gameMenu) gameMenu.classList.add("open");
+    if (gameMenu) gameMenu.setAttribute("aria-hidden", "false");
+  }
+
+  function closeGameMenu() {
+    state.menuOpen = false;
+    if (gameMenu) gameMenu.classList.remove("open");
+    if (gameMenu) gameMenu.setAttribute("aria-hidden", "true");
+  }
+
+  if (volumeSlider) {
+    volumeSlider.value = String(state.volume);
+    volumeSlider.style.setProperty("--volume", `${state.volume}%`);
+    const volumeOutput = document.querySelector("#game-volume-value");
+    if (volumeOutput) volumeOutput.textContent = `${state.volume}%`;
+    volumeSlider.addEventListener("input", () => {
+      state.volume = Number(volumeSlider.value);
+      volumeSlider.style.setProperty("--volume", `${state.volume}%`);
+      if (volumeOutput) volumeOutput.textContent = `${state.volume}%`;
+      localStorage.setItem("boxing-volume", String(state.volume));
+      if (state.volume > 0) state.muted = false;
+    });
+  }
+  startButton?.addEventListener("click", closeGameMenu);
+  resumeButton?.addEventListener("click", closeGameMenu);
+  skipButton?.addEventListener("click", () => {
+    closeGameMenu();
+    skipToFinale();
   });
+  posterRestart?.addEventListener("click", () => {
+    closeGameMenu();
+    restart();
+  });
+  document.querySelector(".game-menu-button")?.addEventListener("click", () => openGameMenu(true));
+  openGameMenu(false);
 
   document.querySelector(".modal-close")?.addEventListener("click", closeCard);
   document.querySelector(".modal-prev")?.addEventListener("click", () => showModalCard(state.modalIndex - 1, "prev"));
@@ -797,7 +844,15 @@
   });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeCard();
+    if (event.key === "Escape") {
+      if (document.querySelector(".card-modal")?.classList.contains("open")) {
+        closeCard();
+      } else if (state.menuOpen) {
+        if (state.punches > 0 || state.chapter > 0) closeGameMenu();
+      } else {
+        openGameMenu(true);
+      }
+    }
     if (document.querySelector(".card-modal")?.classList.contains("open")) {
       if (event.key === "ArrowLeft") showModalCard(state.modalIndex - 1, "prev");
       if (event.key === "ArrowRight") showModalCard(state.modalIndex + 1, "next");

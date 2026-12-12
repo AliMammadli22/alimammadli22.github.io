@@ -117,7 +117,7 @@
   position: absolute;
   z-index: 5;
   right: 22px;
-  top: 68px;
+  top: 42px;
   width: 210px;
   height: calc(100% - 86px);
   pointer-events: none;
@@ -154,10 +154,10 @@
 .story-card.unlocking { animation: card-flight 1.35s cubic-bezier(.2,.75,.2,1) both; }
 .story-card.unlocking:not(.hidden) { box-shadow: 0 12px 28px rgba(0,0,0,.42), 0 0 0 2px rgba(212,175,55,.85), 0 0 24px rgba(212,175,55,.38); }
 .story-card:nth-of-type(1) { --card-r: -4deg; left: 2px; top: 0; }
-.story-card:nth-of-type(2) { --card-r: 3deg; right: 0; top: 82px; }
-.story-card:nth-of-type(3) { --card-r: -2deg; left: 8px; top: 164px; }
-.story-card:nth-of-type(4) { --card-r: 4deg; right: -4px; top: 246px; }
-.story-card:nth-of-type(5) { --card-r: -3deg; left: 2px; top: 328px; }
+.story-card:nth-of-type(2) { --card-r: 3deg; right: 0; top: 68px; }
+.story-card:nth-of-type(3) { --card-r: -2deg; left: 8px; top: 136px; }
+.story-card:nth-of-type(4) { --card-r: 4deg; right: -4px; top: 204px; }
+.story-card:nth-of-type(5) { --card-r: -3deg; left: 2px; top: 272px; }
 .story-card.unlocking {
   animation: card-flight 1.35s cubic-bezier(.2,.75,.2,1) both;
 }

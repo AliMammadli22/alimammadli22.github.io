@@ -50,26 +50,27 @@
         <div class="chapter-toast" aria-live="polite"></div>
         <div class="story-wall" aria-label="Unlocked story chapters">
           <article class="story-card hidden" data-chapter="1" tabindex="0" role="button" aria-label="Open Education card">
-            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🎓</span></div><h3 class="card-title">Education</h3>
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🎓</span></div><h3 class="card-title">Education</h3><span class="tap-hint">Tap to open</span>
           </article>
           <article class="story-card hidden" data-chapter="2" tabindex="0" role="button" aria-label="Open Volunteering card">
-            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🗣️</span></div><h3 class="card-title">Volunteering</h3>
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🗣️</span></div><h3 class="card-title">Volunteering</h3><span class="tap-hint">Tap to open</span>
           </article>
           <article class="story-card hidden" data-chapter="3" tabindex="0" role="button" aria-label="Open Work card">
-            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🧭</span></div><h3 class="card-title">Work</h3>
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🧭</span></div><h3 class="card-title">Work</h3><span class="tap-hint">Tap to open</span>
           </article>
           <article class="story-card hidden" data-chapter="4" tabindex="0" role="button" aria-label="Open Projects card">
-            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">💻</span></div><h3 class="card-title">Projects</h3>
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">💻</span></div><h3 class="card-title">Projects</h3><span class="tap-hint">Tap to open</span>
           </article>
           <article class="story-card hidden" data-chapter="5" tabindex="0" role="button" aria-label="Open Boxing and Games card">
-            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🥊</span></div><h3 class="card-title">Boxing &amp; Games</h3>
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🥊</span></div><h3 class="card-title">Boxing &amp; Games</h3><span class="tap-hint">Tap to open</span>
           </article>
         </div>
         <div class="finale" aria-live="polite">
           <h2>That's my story so far!</h2>
           <div class="finale-actions">
-            <a class="button button-primary" href="about.html">About Me</a>
+            <button class="button button-secondary restart-button-finale" type="button">Restart</button>
             <a class="button button-secondary" href="projects.html">My Projects</a>
+            <a class="button button-primary" href="about.html">About Me</a>
           </div>
         </div>
       </div>
@@ -79,11 +80,14 @@
   <div class="card-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <button class="modal-close" type="button" aria-label="Close card">×</button>
+      <button class="modal-arrow modal-prev" type="button" aria-label="Previous chapter">←</button>
+      <button class="modal-arrow modal-next" type="button" aria-label="Next chapter">→</button>
       <div class="modal-photo"><span class="modal-icon">🎓</span></div>
       <div class="modal-copy">
         <h2 class="modal-title" id="modal-title">Education</h2>
         <p class="modal-text"></p>
         <a class="modal-project-link" href="projects.html" hidden>View projects</a>
+        <div class="modal-dots" aria-label="Chapter position"></div>
       </div>
     </div>
   </div>

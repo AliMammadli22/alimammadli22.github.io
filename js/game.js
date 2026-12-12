@@ -68,9 +68,9 @@
     uppercut: { damage: 19, stamina: 28, duration: 0.58, cooldown: 0.72, range: 165 }
   };
   const enemyAttacks = {
-    jab: { damage: 6, duration: 0.18, windup: 0.55, range: 185, color: "#67e8f9" },
-    hook: { damage: 11, duration: 0.25, windup: 0.82, range: 205, color: "#ffd166" },
-    uppercut: { damage: 16, duration: 0.32, windup: 1.05, range: 175, color: "#ff4d8d" }
+    jab: { damage: 6, duration: 0.18, windup: 0.55, range: 185, color: "#2563EB" },
+    hook: { damage: 11, duration: 0.25, windup: 0.82, range: 205, color: "#2563EB" },
+    uppercut: { damage: 16, duration: 0.32, windup: 1.05, range: 175, color: "#111827" }
   };
 
   let lastTime = performance.now();
@@ -438,14 +438,14 @@
   }
 
   function drawBar(x, y, w, h, value, color, label) {
-    ctx.fillStyle = "rgba(5,8,15,0.92)";
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
     roundedRect(ctx, x, y, w, h, 5); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.strokeStyle = "#E5E7EB";
     ctx.lineWidth = 2;
     roundedRect(ctx, x, y, w, h, 5); ctx.stroke();
     ctx.fillStyle = color;
     roundedRect(ctx, x + 3, y + 3, Math.max(0, (w - 6) * clamp(value, 0, 100) / 100), h - 6, 3); ctx.fill();
-    ctx.fillStyle = "#edf7ff";
+    ctx.fillStyle = "#111827";
     ctx.font = "800 12px system-ui";
     ctx.textAlign = "left";
     ctx.fillText(label, x, y - 8);
@@ -457,28 +457,28 @@
     ctx.save();
     ctx.translate(fighter.x + dodgeShift, fighter.y);
     if (fighter.hitFlash > 0) ctx.globalAlpha = 0.55 + fighter.hitFlash * 2;
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillStyle = "rgba(17,24,39,0.10)";
     ctx.beginPath(); ctx.ellipse(0, 92, 82, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#26344a"; ctx.lineWidth = 34; ctx.lineCap = "round";
+    ctx.strokeStyle = "#E5E7EB"; ctx.lineWidth = 34; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(-25, 45); ctx.lineTo(-38, 88); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(25, 45); ctx.lineTo(38, 88); ctx.stroke();
-    ctx.fillStyle = isPlayer ? "#67e8f9" : "#ff4d8d";
+    ctx.fillStyle = isPlayer ? "#2563EB" : "#111827";
     roundedRect(ctx, -48, -22, 96, 108, 28); ctx.fill();
-    ctx.fillStyle = isPlayer ? "#1a6f7a" : "#8d284f";
+    ctx.fillStyle = isPlayer ? "#DBEAFE" : "#E5E7EB";
     roundedRect(ctx, -40, 18, 80, 68, 20); ctx.fill();
-    ctx.fillStyle = isPlayer ? "#ffd166" : "#d6b48a";
+    ctx.fillStyle = "#F8FAFC";
     ctx.beginPath(); ctx.arc(0, -62, 38, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#172033";
+    ctx.fillStyle = "#111827";
     ctx.beginPath(); ctx.arc(0, -76, 39, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = isPlayer ? "#67e8f9" : "#ff4d8d"; ctx.lineWidth = 18;
+    ctx.strokeStyle = isPlayer ? "#2563EB" : "#111827"; ctx.lineWidth = 18;
     ctx.beginPath(); ctx.moveTo(-43, 0); ctx.lineTo(-75, 34); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(43, 0); ctx.lineTo(75, 34); ctx.stroke();
     if (fighter.block) {
-      ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 9;
+      ctx.strokeStyle = "#2563EB"; ctx.lineWidth = 9;
       ctx.beginPath(); ctx.moveTo(-10, -42); ctx.lineTo(-70, -8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(70, -8); ctx.stroke();
     } else if (fighter.attack) {
-      ctx.strokeStyle = isPlayer ? "#67e8f9" : "#ff4d8d"; ctx.lineWidth = 20;
+      ctx.strokeStyle = isPlayer ? "#2563EB" : "#111827"; ctx.lineWidth = 20;
       const length = fighter.attack.type === "uppercut" ? 88 : 110;
       ctx.beginPath(); ctx.moveTo(isPlayer ? 28 : -28, -20);
       ctx.lineTo(isPlayer ? length + lean : -length - lean, fighter.attack.type === "uppercut" ? -68 : -18); ctx.stroke();
@@ -488,52 +488,52 @@
 
   function drawRing() {
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, "#111a29"); gradient.addColorStop(0.72, "#172238"); gradient.addColorStop(1, "#080d16");
+    gradient.addColorStop(0, "#FFFFFF"); gradient.addColorStop(0.72, "#F3F6FB"); gradient.addColorStop(1, "#FAFAF9");
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(103,232,249,0.025)";
+    ctx.fillStyle = "rgba(37,99,235,0.035)";
     for (let x = 0; x < W; x += 48) ctx.fillRect(x, 0, 1, H);
     for (let y = 0; y < H; y += 48) ctx.fillRect(0, y, W, 1);
-    ctx.fillStyle = "#0b1019";
+    ctx.fillStyle = "#FFFFFF";
     ctx.beginPath(); ctx.moveTo(95, 305); ctx.lineTo(865, 305); ctx.lineTo(940, 500); ctx.lineTo(20, 500); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(103,232,249,0.28)"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = "#E5E7EB"; ctx.lineWidth = 4; ctx.stroke();
   }
 
   function drawStart() {
-    ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#67e8f9"; ctx.font = "800 18px system-ui"; ctx.fillText("ROUND 01  //  CAREER MODE", W / 2, 60);
-    ctx.fillStyle = "#edf7ff"; ctx.font = "900 58px Georgia"; ctx.fillText("ALI MAMMADLI:", W / 2, 155);
-    ctx.fillStyle = "#ffd166"; ctx.font = "900 72px Georgia"; ctx.fillText("CAREER FIGHT", W / 2, 225);
-    ctx.fillStyle = "#aeb7c5"; ctx.font = "700 16px system-ui";
+    ctx.fillStyle = "#2563EB"; ctx.font = "800 18px system-ui"; ctx.fillText("ROUND 01  //  CAREER MODE", W / 2, 60);
+    ctx.fillStyle = "#111827"; ctx.font = "900 58px Inter"; ctx.fillText("ALI MAMMADLI:", W / 2, 155);
+    ctx.fillStyle = "#2563EB"; ctx.font = "900 72px Inter"; ctx.fillText("CAREER FIGHT", W / 2, 225);
+    ctx.fillStyle = "#6B7280"; ctx.font = "700 16px Inter";
     ctx.fillText("A / D  MOVE   J  JAB   K  HOOK   L  UPPERCUT", W / 2, 278);
     ctx.fillText("S  BLOCK   SHIFT  DODGE   J-J-K  COMBO", W / 2, 308);
-    ctx.fillStyle = "#67e8f9"; ctx.shadowColor = "#67e8f9"; ctx.shadowBlur = 20;
+    ctx.fillStyle = "#2563EB"; ctx.shadowColor = "rgba(37,99,235,0.20)"; ctx.shadowBlur = 16;
     roundedRect(ctx, 365, 400, 230, 66, 8); ctx.fill(); ctx.shadowBlur = 0;
-    ctx.fillStyle = "#081019"; ctx.font = "900 24px system-ui"; ctx.fillText("START", W / 2, 442);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 24px Inter"; ctx.fillText("START", W / 2, 442);
   }
 
   function drawHud() {
-    drawBar(44, 48, 330, 22, player.health, "#67e8f9", "ALI MAMMADLI");
-    drawBar(586, 48, 330, 22, enemy.health, "#ff4d8d", roundNames[state.round - 1].toUpperCase());
-    ctx.fillStyle = "rgba(8,12,20,0.92)";
+    drawBar(44, 48, 330, 22, player.health, "#2563EB", "ALI MAMMADLI");
+    drawBar(586, 48, 330, 22, enemy.health, "#111827", roundNames[state.round - 1].toUpperCase());
+    ctx.fillStyle = "#FFFFFF";
     roundedRect(ctx, 425, 36, 110, 48, 7); ctx.fill();
-    ctx.textAlign = "center"; ctx.fillStyle = "#edf7ff"; ctx.font = "900 16px system-ui"; ctx.fillText(`ROUND ${state.round}`, 480, 55);
-    ctx.fillStyle = "#ffd166"; ctx.font = "900 24px system-ui"; ctx.fillText(String(Math.ceil(state.time)).padStart(2, "0"), 480, 80);
-    ctx.textAlign = "left"; ctx.fillStyle = "rgba(8,12,20,0.84)";
+    ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "900 16px Inter"; ctx.fillText(`ROUND ${state.round}`, 480, 55);
+    ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter"; ctx.fillText(String(Math.ceil(state.time)).padStart(2, "0"), 480, 80);
+    ctx.textAlign = "left"; ctx.fillStyle = "#FFFFFF";
     roundedRect(ctx, 44, 92, 330, 16, 5); ctx.fill();
-    ctx.fillStyle = player.stamina < 25 ? "#ff4d8d" : "#ffd166";
+    ctx.fillStyle = player.stamina < 25 ? "#6B7280" : "#2563EB";
     roundedRect(ctx, 47, 95, 324 * player.stamina / 100, 10, 3); ctx.fill();
-    ctx.fillStyle = "#b8c2d1"; ctx.font = "800 11px system-ui"; ctx.fillText(`STAMINA ${Math.ceil(player.stamina)}%`, 44, 124);
+    ctx.fillStyle = "#6B7280"; ctx.font = "800 11px Inter"; ctx.fillText(`STAMINA ${Math.ceil(player.stamina)}%`, 44, 124);
 
     if (state.round === 2) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#edf7ff"; ctx.font = "800 14px system-ui";
+      ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "800 14px Inter";
       ctx.fillText(`TEAMWORK: ${state.sequence.map(shortName).join("  ")}`, 480, 143);
-      ctx.fillStyle = "rgba(8,12,20,0.92)"; roundedRect(ctx, 380, 158, 200, 14, 7); ctx.fill();
-      ctx.fillStyle = "#67e8f9"; roundedRect(ctx, 383, 161, 194 * state.teammate / 100, 8, 4); ctx.fill();
-      ctx.fillStyle = "#ffd166"; ctx.fillText(state.teammate >= 100 ? "T — TEAMMATE ASSIST!" : "FILL THE TEAMMATE METER", 480, 190);
+      ctx.fillStyle = "#E5E7EB"; roundedRect(ctx, 380, 158, 200, 14, 7); ctx.fill();
+      ctx.fillStyle = "#2563EB"; roundedRect(ctx, 383, 161, 194 * state.teammate / 100, 8, 4); ctx.fill();
+      ctx.fillStyle = "#2563EB"; ctx.fillText(state.teammate >= 100 ? "T — TEAMMATE ASSIST!" : "FILL THE TEAMMATE METER", 480, 190);
     }
     if (state.round === 5 && state.neverGiveUp > 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "900 24px system-ui";
+      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter";
       ctx.fillText(`NEVER GIVE UP! ${state.neverGiveUp.toFixed(1)}s`, 480, 145);
     }
   }
@@ -552,11 +552,11 @@
 
     if (state.round === 4) {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#8b95a5"; ctx.font = "800 13px system-ui"; ctx.fillText("PUNCH THE BUGS BEFORE THEY REACH YOU", 44, 145);
+      ctx.fillStyle = "#6B7280"; ctx.font = "800 13px Inter"; ctx.fillText("PUNCH THE BUGS BEFORE THEY REACH YOU", 44, 145);
       for (const bug of state.bugs) {
         ctx.save(); ctx.translate(bug.x, bug.y); ctx.rotate(Math.sin(performance.now() * 0.01 + bug.x) * 0.2);
-        ctx.fillStyle = "#d96dff"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#d96dff"; ctx.lineWidth = 3;
+        ctx.fillStyle = "#2563EB"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#2563EB"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(-18, -12); ctx.moveTo(8, -4); ctx.lineTo(18, -12); ctx.stroke();
         ctx.restore();
       }
@@ -565,25 +565,25 @@
     drawHud();
     if (state.round === 1) drawTutorial();
     if (state.eventTextTime > 0 && state.round === 3) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#ff4d8d"; ctx.font = "900 24px system-ui";
+      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter";
       ctx.fillText(state.eventText, W / 2, 220);
     }
     if (state.counterText > 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "900 42px system-ui";
+      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 42px Inter";
       ctx.fillText("COUNTER!", W / 2, 185);
     }
     ctx.restore();
 
     if (state.dark > 0) {
-      ctx.fillStyle = "rgba(0,0,0,0.93)"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#aeb7c5"; ctx.textAlign = "center"; ctx.font = "900 28px system-ui";
+      ctx.fillStyle = "rgba(229,231,235,0.96)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#111827"; ctx.textAlign = "center"; ctx.font = "900 28px Inter";
       ctx.fillText("LIGHTS OUT", W / 2, H / 2);
     }
     if (state.swapped > 0) {
-      ctx.fillStyle = "rgba(255,77,141,0.09)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(37,99,235,0.06)"; ctx.fillRect(0, 0, W, H);
     }
     if (state.glitch > 0) {
-      ctx.fillStyle = "rgba(255,77,141,0.28)";
+      ctx.fillStyle = "rgba(37,99,235,0.20)";
       for (let i = 0; i < 12; i++) ctx.fillRect(Math.random() * W, Math.random() * H, 40 + Math.random() * 180, 3 + Math.random() * 8);
     }
     if (state.flash > 0) {
@@ -599,42 +599,42 @@
       "TIP 4: Press S to block.",
       "TIP 5: Try J - J - K for a combo!"
     ];
-    ctx.textAlign = "center"; ctx.fillStyle = "rgba(8,12,20,0.92)";
+    ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
     roundedRect(ctx, 215, 446, 530, 52, 8); ctx.fill();
-    ctx.fillStyle = "#67e8f9"; ctx.font = "800 16px system-ui";
+    ctx.fillStyle = "#2563EB"; ctx.font = "800 16px Inter";
     ctx.fillText(tips[Math.min(tutorialProgress, tips.length - 1)], W / 2, 478);
   }
 
   function drawKnockdown() {
     drawFight();
-    ctx.fillStyle = "rgba(5,8,15,0.84)"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#ff4d8d"; ctx.font = "900 74px Georgia";
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 74px Inter";
     ctx.fillText(String(Math.ceil(state.knockdown)), W / 2, 145);
-    ctx.fillStyle = "#edf7ff"; ctx.font = "900 30px system-ui"; ctx.fillText("KNOCKDOWN!", W / 2, 195);
-    ctx.fillStyle = "#ffd166"; ctx.font = "800 19px system-ui";
+    ctx.fillStyle = "#111827"; ctx.font = "900 30px Inter"; ctx.fillText("KNOCKDOWN!", W / 2, 195);
+    ctx.fillStyle = "#2563EB"; ctx.font = "800 19px Inter";
     ctx.fillText(`KEY SEQUENCE: ${state.recoveryKeys.map((key, i) => i < state.recoveryProgress ? `[${key}]` : key).join(" ")}`, W / 2, 250);
   }
 
   function drawEnded() {
-    ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#edf7ff"; ctx.font = "900 48px Georgia";
+    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "900 48px Inter";
     ctx.fillText(state.result, W / 2, 190);
-    ctx.fillStyle = "#aeb7c5"; ctx.font = "800 18px system-ui";
+    ctx.fillStyle = "#6B7280"; ctx.font = "800 18px Inter";
     ctx.fillText("Retry this round and come back stronger.", W / 2, 240);
-    ctx.fillStyle = "#67e8f9"; roundedRect(ctx, 365, 420, 230, 66, 8); ctx.fill();
-    ctx.fillStyle = "#081019"; ctx.font = "900 24px system-ui"; ctx.fillText("RETRY ROUND", W / 2, 462);
+    ctx.fillStyle = "#2563EB"; roundedRect(ctx, 365, 420, 230, 66, 8); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 24px Inter"; ctx.fillText("RETRY ROUND", W / 2, 462);
   }
 
   function drawCorner() {
-    ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#67e8f9"; ctx.font = "800 16px system-ui";
+    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "800 16px Inter";
     ctx.fillText(`CORNER — ROUND ${state.round} COMPLETE`, W / 2, 48);
-    ctx.fillStyle = "#edf7ff"; ctx.font = "900 30px Georgia";
+    ctx.fillStyle = "#111827"; ctx.font = "900 30px Inter";
     ctx.fillText("STORY CARD UNLOCKED", W / 2, 90);
-    ctx.fillStyle = "#101827"; roundedRect(ctx, 260, 112, 440, 118, 10); ctx.fill();
-    ctx.strokeStyle = "#67e8f9"; ctx.stroke();
-    ctx.fillStyle = "#ffd166"; ctx.font = "900 13px system-ui"; ctx.fillText(`CARD ${state.round} / 5`, W / 2, 140);
-    ctx.fillStyle = "#edf7ff"; ctx.font = "700 16px system-ui";
+    ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, 260, 112, 440, 118, 10); ctx.fill();
+    ctx.strokeStyle = "#E5E7EB"; ctx.stroke();
+    ctx.fillStyle = "#2563EB"; ctx.font = "900 13px Inter"; ctx.fillText(`CARD ${state.round} / 5`, W / 2, 140);
+    ctx.fillStyle = "#111827"; ctx.font = "700 16px Inter";
     const text = cards[state.round - 1];
     const words = text.split(" ");
     let line = "", lines = [], y = 168;
@@ -646,9 +646,9 @@
     lines.forEach((item, i) => ctx.fillText(item.trim(), W / 2, y + i * 23));
 
     if (state.round === 4) {
-      ctx.fillStyle = "#67e8f9"; ctx.font = "800 14px system-ui"; ctx.fillText("OPEN PROJECTS →", W / 2, 215);
+      ctx.fillStyle = "#2563EB"; ctx.font = "800 14px Inter"; ctx.fillText("OPEN PROJECTS →", W / 2, 215);
     }
-    ctx.fillStyle = "#aeb7c5"; ctx.font = "800 16px system-ui";
+    ctx.fillStyle = "#6B7280"; ctx.font = "800 16px Inter";
     ctx.fillText("CHOOSE ONE UPGRADE", W / 2, 272);
     const options = [
       ["+POWER", "+12% hit damage"],
@@ -657,30 +657,30 @@
     ];
     options.forEach((option, i) => {
       const x = 100 + i * 280;
-      ctx.fillStyle = "#101827"; roundedRect(ctx, x, 310, 240, 150, 8); ctx.fill();
-      ctx.strokeStyle = i === state.cornerChoice ? "#ffd166" : "rgba(103,232,249,0.25)";
+      ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, x, 310, 240, 150, 8); ctx.fill();
+      ctx.strokeStyle = i === state.cornerChoice ? "#2563EB" : "#E5E7EB";
       ctx.stroke();
-      ctx.fillStyle = "#67e8f9"; ctx.font = "900 20px system-ui"; ctx.fillText(option[0], x + 120, 352);
-      ctx.fillStyle = "#edf7ff"; ctx.font = "700 14px system-ui"; ctx.fillText(option[1], x + 120, 392);
-      ctx.fillStyle = "#ffd166"; ctx.font = "800 12px system-ui"; ctx.fillText("SELECT", x + 120, 432);
+      ctx.fillStyle = "#2563EB"; ctx.font = "900 20px Inter"; ctx.fillText(option[0], x + 120, 352);
+      ctx.fillStyle = "#111827"; ctx.font = "700 14px Inter"; ctx.fillText(option[1], x + 120, 392);
+      ctx.fillStyle = "#2563EB"; ctx.font = "800 12px Inter"; ctx.fillText("SELECT", x + 120, 432);
     });
   }
 
   function drawChampion() {
-    ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "900 72px Georgia";
+    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 72px Inter";
     ctx.fillText("CHAMPION", W / 2, 95);
-    ctx.fillStyle = "#67e8f9"; ctx.font = "800 14px system-ui";
+    ctx.fillStyle = "#6B7280"; ctx.font = "800 14px Inter";
     ctx.fillText("CAREER STORY — 5 CARDS", W / 2, 125);
     cards.forEach((card, i) => {
       const col = i % 3;
       const row = Math.floor(i / 3);
       const x = col === 0 ? 120 : col === 1 ? 360 : 600;
       const y = 155 + row * 150;
-      ctx.fillStyle = "#101827"; roundedRect(ctx, x, y, 240, 125, 8); ctx.fill();
-      ctx.strokeStyle = "rgba(103,232,249,0.25)"; ctx.stroke();
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 12px system-ui"; ctx.fillText(`CARD ${i + 1}`, x + 120, y + 24);
-      ctx.fillStyle = "#edf7ff"; ctx.font = "700 12px system-ui";
+      ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, x, y, 240, 125, 8); ctx.fill();
+      ctx.strokeStyle = "#E5E7EB"; ctx.stroke();
+      ctx.fillStyle = "#2563EB"; ctx.font = "900 12px Inter"; ctx.fillText(`CARD ${i + 1}`, x + 120, y + 24);
+      ctx.fillStyle = "#111827"; ctx.font = "700 12px Inter";
       const words = card.split(" "); let line = "", lines = [];
       for (const word of words) {
         if (ctx.measureText(`${line} ${word}`).width > 210) { lines.push(line); line = word; }

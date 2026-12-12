@@ -1,435 +1,224 @@
 (() => {
   const canvas = document.getElementById("fight-canvas");
   if (!canvas) return;
+
   const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-
-  const roundNames = [
-    "First Semester",
-    "Teamwork",
-    "Unexpected Situations",
-    "Bugs",
-    "Giving Up"
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const punchWords = ["POW!", "BAM!", "WHAM!", "BOOM!"];
+  const chapters = [
+    {
+      title: "Education",
+      icon: "🎓",
+      text: "I'm studying Information Technology at ADA University. 2nd year."
+    },
+    {
+      title: "Volunteering",
+      icon: "🗣️",
+      text: "I volunteered at the university's Language Olympiad."
+    },
+    {
+      title: "Work",
+      icon: "🧭",
+      text: "I worked as a tour guide at a travel company."
+    },
+    {
+      title: "Projects",
+      icon: "💻",
+      text: "My projects include Logic Gates, Hour of Code, and the Line-Following Robot."
+    },
+    {
+      title: "Boxing & Games",
+      icon: "🥊",
+      text: "In my free time, I train in boxing. It teaches me discipline, patience, and never giving up. I'm also into video games. They're fun to play, and they make me curious about how games are actually built."
+    }
   ];
-  const cards = [
-    "At ADA University, I am studying Information Technology and am in my 2nd year.",
-    "I volunteered at the university's Language Olympiad.",
-    "I worked as a tour guide at a travel company.",
-    "My projects include Logic Gates, Hour of Code, and the Line-Following Robot.",
-    "My interests include boxing and video games."
-  ];
 
-  const keys = {};
   const state = {
-    mode: "start",
-    round: 1,
-    time: 60,
-    unlocked: 0,
-    result: "",
+    punches: 0,
+    chapter: 0,
+    leftPunch: true,
+    leftGlove: 0,
+    rightGlove: 0,
+    bagAngle: 0,
+    bagVelocity: 0,
     shake: 0,
-    flash: 0,
-    glitch: 0,
-    counter: 0,
-    counterText: 0,
-    neverGiveUp: 0,
-    cornerChoice: -1,
-    dark: 0,
-    swapped: 0,
-    speedUp: 0,
-    eventNext: 8,
-    eventText: "",
-    eventTextTime: 0,
-    teammate: 0,
-    sequence: [],
-    sequenceProgress: 0,
-    bugs: [],
-    bugNext: 3.5,
-    knockdown: 0,
-    recoveryKeys: ["J", "K", "L", "J"],
-    recoveryProgress: 0
+    lights: 0,
+    finale: false,
+    muted: true,
+    dust: [],
+    impacts: [],
+    confetti: [],
+    sparks: [],
+    beltDrop: 0
   };
 
-  const upgrades = { power: 1, stamina: 15, block: 0.28 };
-  const player = {
-    x: 285, y: 397, health: 100, stamina: 100,
-    block: false, dodge: 0, dodgeCooldown: 0,
-    attack: null, attackCooldown: 0, comboBuffer: [],
-    comboTimer: 0, comboCount: 0, hitFlash: 0
-  };
-  const enemy = {
-    x: 675, y: 397, health: 100, attack: null,
-    attackCooldown: 1.4, windup: null, hitFlash: 0
-  };
-
-  const attacks = {
-    jab: { damage: 7, stamina: 8, duration: 0.26, cooldown: 0.28, range: 175 },
-    hook: { damage: 13, stamina: 15, duration: 0.42, cooldown: 0.48, range: 190 },
-    uppercut: { damage: 19, stamina: 28, duration: 0.58, cooldown: 0.72, range: 165 }
-  };
-  const enemyAttacks = {
-    jab: { damage: 6, duration: 0.18, windup: 0.55, range: 185, color: "#2563EB" },
-    hook: { damage: 11, duration: 0.25, windup: 0.82, range: 205, color: "#2563EB" },
-    uppercut: { damage: 16, duration: 0.32, windup: 1.05, range: 175, color: "#111827" }
-  };
-
+  let width = 960;
+  let height = 540;
+  let dpr = 1;
+  let audioContext = null;
   let lastTime = performance.now();
-  let tutorialProgress = 0;
 
-  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-  function randomSequence() {
-    const types = ["jab", "hook", "uppercut"];
-    return Array.from({ length: 3 }, () => types[Math.floor(Math.random() * types.length)]);
-  }
-  function shortName(type) { return type === "jab" ? "J" : type === "hook" ? "K" : "L"; }
-  function tutorialAdvance(step) {
-    if (state.round === 1 && tutorialProgress === step) tutorialProgress++;
-  }
-
-  function resetRound() {
-    state.mode = "fight";
-    state.time = 60;
-    state.shake = 0;
-    state.flash = 0;
-    state.glitch = 0;
-    state.counter = 0;
-    state.counterText = 0;
-    state.neverGiveUp = 0;
-    state.dark = 0;
-    state.swapped = 0;
-    state.speedUp = 0;
-    state.eventNext = 7 + Math.random() * 3;
-    state.eventText = "";
-    state.eventTextTime = 0;
-    state.teammate = 0;
-    state.sequence = randomSequence();
-    state.sequenceProgress = 0;
-    state.bugs = [];
-    state.bugNext = 3.5;
-    state.knockdown = 0;
-    state.recoveryProgress = 0;
-    player.x = 285;
-    player.health = 100;
-    player.stamina = 100;
-    player.block = false;
-    player.dodge = 0;
-    player.dodgeCooldown = 0;
-    player.attack = null;
-    player.attackCooldown = 0;
-    player.comboBuffer = [];
-    player.comboTimer = 0;
-    player.comboCount = 0;
-    player.hitFlash = 0;
-    enemy.x = 675;
-    enemy.health = state.round === 5 ? 180 : state.round === 4 ? 130 : state.round === 3 ? 120 : state.round === 2 ? 110 : 100;
-    enemy.attack = null;
-    enemy.attackCooldown = 1.2;
-    enemy.windup = null;
-    enemy.hitFlash = 0;
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function startGame() {
-    state.round = 1;
-    state.unlocked = 0;
-    upgrades.power = 1;
-    upgrades.stamina = 15;
-    upgrades.block = 0.28;
-    tutorialProgress = 0;
-    resetRound();
-  }
-
-  function playerAttack(type) {
-    if (state.mode !== "fight" || player.attackCooldown > 0 || player.attack) return;
-    const data = attacks[type];
-    if (player.stamina < data.stamina) return;
-    player.stamina -= data.stamina;
-    player.attack = { type, timer: data.duration, hit: false };
-    player.attackCooldown = data.cooldown;
-    if (type === "jab") tutorialAdvance(1);
-
-    if (state.round === 2) checkTeamSequence(type);
-
-    player.comboBuffer.push(type);
-    if (player.comboTimer <= 0) player.comboBuffer = [type];
-    player.comboTimer = 1.1;
-    if (player.comboBuffer.length > 3) player.comboBuffer.shift();
-    if (player.comboBuffer.join("-") === "jab-jab-hook") {
-      player.comboBuffer = [];
-      player.comboCount++;
-      tutorialAdvance(4);
-      state.flash = 0.12;
-      dealPlayerHit("jab-jab-hook", 18);
-    } else if (Math.abs(enemy.x - player.x) <= data.range) {
-      dealPlayerHit(type);
-    }
-
-    if (state.round === 4) punchBug();
-  }
-
-  function checkTeamSequence(type) {
-    if (type === state.sequence[state.sequenceProgress]) {
-      state.sequenceProgress++;
-      state.teammate = clamp(state.teammate + 10, 0, 100);
-      if (state.sequenceProgress === state.sequence.length) {
-        state.sequence = randomSequence();
-        state.sequenceProgress = 0;
-        state.teammate = clamp(state.teammate + 20, 0, 100);
-        state.flash = 0.08;
-      }
-    } else {
-      state.sequenceProgress = 0;
-      state.teammate = clamp(state.teammate - 5, 0, 100);
+  function createDust() {
+    state.dust = [];
+    for (let i = 0; i < 45; i++) {
+      state.dust.push({
+        x: width * (0.25 + Math.random() * 0.5),
+        y: height * (0.08 + Math.random() * 0.62),
+        r: 0.5 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.08 + Math.random() * 0.18
+      });
     }
   }
 
-  function teammateAssist() {
-    if (state.mode !== "fight" || state.round !== 2 || state.teammate < 100) return;
-    state.teammate = 0;
-    enemy.health = clamp(enemy.health - 28 * upgrades.power, 0, enemy.health);
-    enemy.hitFlash = 0.25;
-    state.shake = 12;
-    state.flash = 0.16;
+  function playPunchSound() {
+    if (state.muted) return;
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(95, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(42, audioContext.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.09);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.1);
   }
 
-  function dealPlayerHit(type, specialDamage) {
-    if (player.attack && player.attack.hit) return;
-    let damage = specialDamage || attacks[type].damage;
-    damage *= upgrades.power;
-    if (state.neverGiveUp > 0) damage *= 1.6;
-    if (state.counter > 0) {
-      damage *= 2;
-      state.counterText = 1;
-      state.counter = 0;
-    }
-    enemy.health = clamp(enemy.health - damage, 0, enemy.health);
-    enemy.hitFlash = 0.16;
-    state.shake = type === "uppercut" ? 10 : 7;
-    state.flash = Math.max(state.flash, 0.08);
-    player.comboCount++;
-    if (player.attack) player.attack.hit = true;
-  }
+  function punch() {
+    if (state.finale) return;
+    state.punches++;
+    state.leftPunch = !state.leftPunch;
+    if (state.leftPunch) state.leftGlove = 1;
+    else state.rightGlove = 1;
+    state.bagVelocity += state.leftPunch ? -0.09 : 0.09;
+    state.shake = 5;
 
-  function dodge() {
-    if (state.mode !== "fight" || player.dodgeCooldown > 0) return;
-    player.dodge = 0.38;
-    player.dodgeCooldown = 1.15;
-    tutorialAdvance(2);
-  }
-
-  function enemyChooseAttack() {
-    const roll = Math.random();
-    const type = roll < 0.45 ? "jab" : roll < 0.78 ? "hook" : "uppercut";
-    const speed = state.speedUp > 0 ? 0.65 : 1;
-    enemy.windup = { type, timer: enemyAttacks[type].windup * speed };
-  }
-
-  function resolveEnemyHit(type) {
-    if (enemy.attack && enemy.attack.hit) return;
-    if (player.dodge > 0) {
-      state.counter = 1.1;
-      state.counterText = 1.1;
-      enemy.attack.hit = true;
-      state.shake = 3;
-      return;
-    }
-    let damage = enemyAttacks[type].damage * (state.round === 5 ? 1.35 : 1);
-    if (player.block) {
-      damage = Math.ceil(damage * upgrades.block);
-      tutorialAdvance(3);
-    }
-    player.health = clamp(player.health - damage, 0, 100);
-    player.hitFlash = 0.18;
-    state.shake = 9;
-    state.flash = 0.12;
-    if (enemy.attack) enemy.attack.hit = true;
-
-    if (state.round === 5 && player.health <= 0) beginKnockdown();
-  }
-
-  function beginKnockdown() {
-    if (state.mode !== "fight") return;
-    state.mode = "knockdown";
-    state.knockdown = 10;
-    state.recoveryProgress = 0;
-  }
-
-  function recoveryKey(key) {
-    if (state.mode !== "knockdown") return;
-    const wanted = state.recoveryKeys[state.recoveryProgress];
-    if (key === wanted) {
-      state.recoveryProgress++;
-      if (state.recoveryProgress === state.recoveryKeys.length) {
-        player.health = 55;
-        state.neverGiveUp = 10;
-        state.mode = "fight";
-        state.knockdown = 0;
-        state.flash = 0.25;
-      }
-    } else {
-      state.recoveryProgress = 0;
-    }
-  }
-
-  function punchBug() {
-    if (state.mode !== "fight") return;
-    for (let i = state.bugs.length - 1; i >= 0; i--) {
-      const bug = state.bugs[i];
-      if (Math.abs(bug.x - player.x) < 95 && bug.y > 330) {
-        state.bugs.splice(i, 1);
-        enemy.health = clamp(enemy.health - 3, 0, enemy.health);
-        state.shake = 5;
-        break;
-      }
-    }
-  }
-
-  function spawnBug() {
-    state.bugs.push({
-      x: enemy.x - 30 + Math.random() * 60,
-      y: 350,
-      speed: 18 + Math.random() * 12
+    const bagX = width * 0.5;
+    const bagY = height * 0.42;
+    const word = punchWords[Math.floor(Math.random() * punchWords.length)];
+    state.impacts.push({
+      x: bagX + (state.leftPunch ? -38 : 38),
+      y: bagY - 20,
+      word,
+      life: 1
     });
+    for (let i = 0; i < 14; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 40 + Math.random() * 110;
+      state.sparks.push({
+        x: bagX,
+        y: bagY - 10,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.7 + Math.random() * 0.5
+      });
+    }
+    playPunchSound();
+    updateProgress();
+
+    if (state.punches % 3 === 0 && state.chapter < 5) unlockChapter();
   }
 
-  function triggerRandomEvent() {
-    const event = Math.floor(Math.random() * 3);
-    if (event === 0) {
-      state.dark = 3;
-      state.eventText = "LIGHTS OUT — 3 SECONDS";
-    } else if (event === 1) {
-      state.swapped = 5;
-      state.eventText = "WARNING: CONTROLS SWAPPED";
-    } else {
-      state.speedUp = 6;
-      state.eventText = "OPPONENT SPEED UP!";
-    }
-    state.eventTextTime = 2.2;
+  function updateProgress() {
+    document.querySelector(".progress-fill").style.width = `${Math.min(state.punches / 15, 1) * 100}%`;
+    document.querySelector(".progress-label").textContent = `Chapter ${Math.min(state.chapter + 1, 5)} / 5`;
+    document.querySelector(".progress-track").setAttribute("aria-valuenow", String(state.punches));
   }
 
-  function update(dt) {
-    if (state.mode === "knockdown") {
-      state.knockdown -= dt;
-      if (state.knockdown <= 0) endRound(false);
-      return;
-    }
-    if (state.mode !== "fight") return;
+  function unlockChapter() {
+    state.chapter++;
+    const card = document.querySelector(`[data-chapter="${state.chapter}"]`);
+    if (!card) return;
+    card.classList.remove("hidden");
+    card.classList.add("unlocking");
+    document.querySelector(".progress-label").textContent = `Chapter ${state.chapter} / 5`;
+    document.querySelector(".chapter-toast").textContent = `Chapter ${state.chapter} unlocked`;
+    document.querySelector(".chapter-toast").classList.add("show");
+    setTimeout(() => document.querySelector(".chapter-toast").classList.remove("show"), 1800);
+    setTimeout(() => card.classList.remove("unlocking"), 1400);
 
-    state.time -= dt;
-    state.shake = Math.max(0, state.shake - dt * 28);
-    state.flash = Math.max(0, state.flash - dt);
-    state.glitch = Math.max(0, state.glitch - dt);
-    state.counter = Math.max(0, state.counter - dt);
-    state.counterText = Math.max(0, state.counterText - dt);
-    state.neverGiveUp = Math.max(0, state.neverGiveUp - dt);
-    state.dark = Math.max(0, state.dark - dt);
-    state.swapped = Math.max(0, state.swapped - dt);
-    state.speedUp = Math.max(0, state.speedUp - dt);
-    state.eventTextTime = Math.max(0, state.eventTextTime - dt);
-    player.hitFlash = Math.max(0, player.hitFlash - dt);
-    enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
-    player.attackCooldown = Math.max(0, player.attackCooldown - dt);
-    player.dodgeCooldown = Math.max(0, player.dodgeCooldown - dt);
-    player.dodge = Math.max(0, player.dodge - dt);
-    player.comboTimer = Math.max(0, player.comboTimer - dt);
-    if (player.comboTimer <= 0) player.comboBuffer = [];
-
-    player.stamina = clamp(player.stamina + upgrades.stamina * dt, 0, 100);
-    player.block = !!keys.s;
-
-    const leftKey = state.swapped > 0 ? "d" : "a";
-    const rightKey = state.swapped > 0 ? "a" : "d";
-    if (keys[leftKey]) {
-      player.x -= 190 * dt;
-      tutorialAdvance(0);
+    if (state.chapter === 5) {
+      setTimeout(startFinale, reducedMotion ? 300 : 1700);
     }
-    if (keys[rightKey]) {
-      player.x += 190 * dt;
-      tutorialAdvance(0);
-    }
-    player.x = clamp(player.x, 130, 470);
-
-    if (player.attack) {
-      player.attack.timer -= dt;
-      const data = attacks[player.attack.type];
-      if (player.attack.timer < data.duration * 0.55 && !player.attack.hit) {
-        if (Math.abs(enemy.x - player.x) <= data.range) dealPlayerHit(player.attack.type);
-      }
-      if (player.attack.timer <= 0) player.attack = null;
-    }
-
-    enemy.attackCooldown -= dt;
-    if (!enemy.windup && enemy.attackCooldown <= 0) {
-      enemyChooseAttack();
-      enemy.attackCooldown = (state.round === 5 ? 1.15 : 1.55) + Math.random() * 0.9;
-    }
-    if (enemy.windup) {
-      enemy.windup.timer -= dt;
-      if (enemy.windup.timer <= 0) {
-        const type = enemy.windup.type;
-        enemy.windup = null;
-        enemy.attack = { type, timer: enemyAttacks[type].duration, hit: false };
-        if (Math.abs(player.x - enemy.x) <= enemyAttacks[type].range) resolveEnemyHit(type);
-      }
-    }
-    if (enemy.attack) {
-      enemy.attack.timer -= dt;
-      if (enemy.attack.timer <= 0) enemy.attack = null;
-    }
-
-    if (state.round === 3) {
-      state.eventNext -= dt;
-      if (state.eventNext <= 0) {
-        triggerRandomEvent();
-        state.eventNext = 8 + Math.random() * 4;
-      }
-    }
-
-    if (state.round === 4) {
-      state.bugNext -= dt;
-      if (state.bugNext <= 0) {
-        spawnBug();
-        state.bugNext = 3.2 + Math.random() * 1.8;
-      }
-      for (let i = state.bugs.length - 1; i >= 0; i--) {
-        const bug = state.bugs[i];
-        bug.x += (player.x - bug.x) * bug.speed * dt * 0.012;
-        bug.y += bug.speed * dt;
-        if (bug.y > 440 && Math.abs(bug.x - player.x) < 100) {
-          state.bugs.splice(i, 1);
-          state.glitch = 0.7;
-          state.flash = 0.18;
-          player.health = clamp(player.health - 5, 0, 100);
-          state.shake = 12;
-        }
-      }
-    }
-
-    if (state.time <= 0) endRound(player.health > 0 && enemy.health > 0 ? player.health >= enemy.health : false);
-    else if (enemy.health <= 0) endRound(true);
-    else if (player.health <= 0 && state.round !== 5) endRound(false);
   }
 
-  function endRound(won) {
-    if (state.mode !== "fight" && state.mode !== "knockdown") return;
-    if (!won) {
-      state.mode = "ended";
-      state.result = `${roundNames[state.round - 1].toUpperCase()} WINS`;
-      return;
+  function startFinale() {
+    state.finale = true;
+    state.lights = 1;
+    state.beltDrop = 0.01;
+    document.querySelector(".finale").classList.add("show");
+    state.confetti = [];
+    for (let i = 0; i < (reducedMotion ? 20 : 90); i++) {
+      state.confetti.push({
+        x: Math.random() * width,
+        y: -20 - Math.random() * height,
+        vx: -25 + Math.random() * 50,
+        vy: 50 + Math.random() * 110,
+        rotation: Math.random() * Math.PI,
+        spin: -4 + Math.random() * 8,
+        color: ["#D4AF37", "#2563EB", "#FFFFFF", "#B91C1C"][i % 4]
+      });
     }
-    state.mode = "corner";
-    state.unlocked = state.round;
   }
 
-  function chooseUpgrade(index) {
-    if (state.mode !== "corner") return;
-    if (index === 0) upgrades.power += 0.12;
-    if (index === 1) upgrades.stamina += 4;
-    if (index === 2) upgrades.block = Math.max(0.12, upgrades.block - 0.04);
-    if (state.round >= 5) state.mode = "champion";
-    else {
-      state.round++;
-      resetRound();
-    }
+  function restart() {
+    state.punches = 0;
+    state.chapter = 0;
+    state.leftPunch = false;
+    state.rightGlove = 0;
+    state.leftGlove = 0;
+    state.finale = false;
+    state.lights = 0;
+    state.beltDrop = 0;
+    state.impacts = [];
+    state.sparks = [];
+    state.confetti = [];
+    document.querySelectorAll(".story-card").forEach((card) => {
+      card.classList.add("hidden");
+      card.classList.remove("unlocking");
+    });
+    document.querySelector(".finale").classList.remove("show");
+    updateProgress();
+  }
+
+  function skipToFinale() {
+    document.querySelectorAll(".story-card").forEach((card, index) => {
+      card.classList.remove("hidden");
+      card.classList.toggle("unlocking", !reducedMotion);
+      setTimeout(() => card.classList.remove("unlocking"), 1400);
+    });
+    state.punches = 15;
+    state.chapter = 5;
+    updateProgress();
+    startFinale();
+  }
+
+  function openCard(card) {
+    const index = Number(card.dataset.chapter) - 1;
+    const chapter = chapters[index];
+    document.querySelector(".modal-icon").textContent = chapter.icon;
+    document.querySelector(".modal-title").textContent = chapter.title;
+    document.querySelector(".modal-text").textContent = chapter.text;
+    const projectLink = document.querySelector(".modal-project-link");
+    projectLink.hidden = index !== 3;
+    document.querySelector(".card-modal").classList.add("open");
+  }
+
+  function closeCard() {
+    document.querySelector(".card-modal").classList.remove("open");
   }
 
   function roundedRect(context, x, y, w, h, r) {
@@ -437,344 +226,338 @@
     context.roundRect(x, y, w, h, r);
   }
 
-  function drawBar(x, y, w, h, value, color, label) {
-    ctx.fillStyle = "rgba(255,255,255,0.96)";
-    roundedRect(ctx, x, y, w, h, 5); ctx.fill();
-    ctx.strokeStyle = "#E5E7EB";
-    ctx.lineWidth = 2;
-    roundedRect(ctx, x, y, w, h, 5); ctx.stroke();
-    ctx.fillStyle = color;
-    roundedRect(ctx, x + 3, y + 3, Math.max(0, (w - 6) * clamp(value, 0, 100) / 100), h - 6, 3); ctx.fill();
-    ctx.fillStyle = "#111827";
-    ctx.font = "800 12px system-ui";
-    ctx.textAlign = "left";
-    ctx.fillText(label, x, y - 8);
+  function drawGym(time) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    const lightLevel = state.lights;
+    gradient.addColorStop(0, lightLevel ? "#252A32" : "#111419");
+    gradient.addColorStop(0.65, lightLevel ? "#171B22" : "#090B0E");
+    gradient.addColorStop(1, "#07080A");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.globalAlpha = state.lights ? 0.62 : 0.32;
+    const cone = ctx.createLinearGradient(width * 0.5, 0, width * 0.5, height);
+    cone.addColorStop(0, "rgba(255,248,220,0.42)");
+    cone.addColorStop(0.55, "rgba(255,248,220,0.10)");
+    cone.addColorStop(1, "rgba(255,248,220,0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(width * 0.5 - 24, 0);
+    ctx.lineTo(width * 0.5 + 24, 0);
+    ctx.lineTo(width * 0.68, height * 0.78);
+    ctx.lineTo(width * 0.32, height * 0.78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.fillRect(0, height * 0.78, width, height * 0.22);
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.scale(1, -0.24);
+    ctx.fillStyle = "#A8A8A8";
+    ctx.fillRect(width * 0.43, -height * 5.1, width * 0.14, height * 0.18);
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(255,255,255,0.028)";
+    for (let x = 0; x < width; x += 48) ctx.fillRect(x, height * 0.78, 1, height * 0.22);
+
+    for (const particle of state.dust) {
+      particle.phase += particle.speed * 0.016;
+      const x = particle.x + Math.sin(particle.phase) * 8;
+      const y = particle.y + Math.cos(particle.phase * 0.7) * 5;
+      ctx.globalAlpha = state.lights ? 0.22 : 0.12;
+      ctx.fillStyle = "#FFF3C4";
+      ctx.beginPath();
+      ctx.arc(x, y, particle.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
-  function drawFighter(fighter, isPlayer) {
-    const lean = fighter.attack ? Math.sin((1 - fighter.attack.timer) * 10) * 18 : 0;
-    const dodgeShift = isPlayer && fighter.dodge > 0 ? -32 : 0;
+  function drawChain(bagX, bagTop) {
+    ctx.strokeStyle = "#C7A52A";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bagX - 16, 0);
+    ctx.quadraticCurveTo(bagX - 8, bagTop * 0.35, bagX, bagTop);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bagX + 16, 0);
+    ctx.quadraticCurveTo(bagX + 8, bagTop * 0.35, bagX, bagTop);
+    ctx.stroke();
+  }
+
+  function drawBag() {
+    const anchorX = width * 0.5;
+    const anchorY = height * 0.16;
+    const bagWidth = Math.min(210, width * 0.22);
+    const bagHeight = Math.min(270, height * 0.5);
+    const pendulumX = Math.sin(state.bagAngle) * 42;
+    const bagX = anchorX + pendulumX;
+    const bagTop = anchorY + Math.abs(pendulumX) * 0.15;
+    const bagY = bagTop + bagHeight;
+
+    drawChain(bagX, bagTop);
     ctx.save();
-    ctx.translate(fighter.x + dodgeShift, fighter.y);
-    if (fighter.hitFlash > 0) ctx.globalAlpha = 0.55 + fighter.hitFlash * 2;
-    ctx.fillStyle = "rgba(17,24,39,0.10)";
-    ctx.beginPath(); ctx.ellipse(0, 92, 82, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#E5E7EB"; ctx.lineWidth = 34; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-25, 45); ctx.lineTo(-38, 88); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(25, 45); ctx.lineTo(38, 88); ctx.stroke();
-    ctx.fillStyle = isPlayer ? "#2563EB" : "#111827";
-    roundedRect(ctx, -48, -22, 96, 108, 28); ctx.fill();
-    ctx.fillStyle = isPlayer ? "#DBEAFE" : "#E5E7EB";
-    roundedRect(ctx, -40, 18, 80, 68, 20); ctx.fill();
-    ctx.fillStyle = "#F8FAFC";
-    ctx.beginPath(); ctx.arc(0, -62, 38, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#111827";
-    ctx.beginPath(); ctx.arc(0, -76, 39, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = isPlayer ? "#2563EB" : "#111827"; ctx.lineWidth = 18;
-    ctx.beginPath(); ctx.moveTo(-43, 0); ctx.lineTo(-75, 34); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(43, 0); ctx.lineTo(75, 34); ctx.stroke();
-    if (fighter.block) {
-      ctx.strokeStyle = "#2563EB"; ctx.lineWidth = 9;
-      ctx.beginPath(); ctx.moveTo(-10, -42); ctx.lineTo(-70, -8); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(70, -8); ctx.stroke();
-    } else if (fighter.attack) {
-      ctx.strokeStyle = isPlayer ? "#2563EB" : "#111827"; ctx.lineWidth = 20;
-      const length = fighter.attack.type === "uppercut" ? 88 : 110;
-      ctx.beginPath(); ctx.moveTo(isPlayer ? 28 : -28, -20);
-      ctx.lineTo(isPlayer ? length + lean : -length - lean, fighter.attack.type === "uppercut" ? -68 : -18); ctx.stroke();
-    }
+    ctx.translate(bagX, bagTop);
+    ctx.rotate(state.bagAngle * 0.45);
+
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.beginPath();
+    ctx.ellipse(0, bagHeight + 28, bagWidth * 0.72, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bagGradient = ctx.createLinearGradient(-bagWidth / 2, 0, bagWidth / 2, bagHeight);
+    bagGradient.addColorStop(0, "#861D25");
+    bagGradient.addColorStop(0.18, "#C73A43");
+    bagGradient.addColorStop(0.5, "#9F2630");
+    bagGradient.addColorStop(0.78, "#67141B");
+    bagGradient.addColorStop(1, "#3D0A10");
+    ctx.fillStyle = bagGradient;
+    rounded(ctx, -bagWidth / 2, 0, bagWidth, bagHeight, bagWidth * 0.18);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,0.13)";
+    ctx.beginPath();
+    ctx.ellipse(-bagWidth * 0.25, bagHeight * 0.42, bagWidth * 0.12, bagHeight * 0.34, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,210,210,0.48)";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.moveTo(-bagWidth * 0.38, 18);
+    ctx.lineTo(-bagWidth * 0.38, bagHeight - 18);
+    ctx.moveTo(bagWidth * 0.38, 18);
+    ctx.lineTo(bagWidth * 0.38, bagHeight - 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "rgba(45,0,5,0.28)";
+    rounded(ctx, -bagWidth * 0.28, bagHeight - 32, bagWidth * 0.56, 6, 3);
+    ctx.fill();
     ctx.restore();
   }
 
-  function drawRing() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, "#FFFFFF"); gradient.addColorStop(0.72, "#F3F6FB"); gradient.addColorStop(1, "#FAFAF9");
-    ctx.fillStyle = gradient; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(37,99,235,0.035)";
-    for (let x = 0; x < W; x += 48) ctx.fillRect(x, 0, 1, H);
-    for (let y = 0; y < H; y += 48) ctx.fillRect(0, y, W, 1);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.moveTo(95, 305); ctx.lineTo(865, 305); ctx.lineTo(940, 500); ctx.lineTo(20, 500); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#E5E7EB"; ctx.lineWidth = 4; ctx.stroke();
+  function rounded(context, x, y, w, h, r) {
+    context.beginPath();
+    context.roundRect(x, y, w, h, r);
   }
 
-  function drawStart() {
-    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#2563EB"; ctx.font = "800 18px system-ui"; ctx.fillText("ROUND 01  //  CAREER MODE", W / 2, 60);
-    ctx.fillStyle = "#111827"; ctx.font = "900 58px Inter"; ctx.fillText("ALI MAMMADLI:", W / 2, 155);
-    ctx.fillStyle = "#2563EB"; ctx.font = "900 72px Inter"; ctx.fillText("CAREER FIGHT", W / 2, 225);
-    ctx.fillStyle = "#6B7280"; ctx.font = "700 16px Inter";
-    ctx.fillText("A / D  MOVE   J  JAB   K  HOOK   L  UPPERCUT", W / 2, 278);
-    ctx.fillText("S  BLOCK   SHIFT  DODGE   J-J-K  COMBO", W / 2, 308);
-    ctx.fillStyle = "#2563EB"; ctx.shadowColor = "rgba(37,99,235,0.20)"; ctx.shadowBlur = 16;
-    roundedRect(ctx, 365, 400, 230, 66, 8); ctx.fill(); ctx.shadowBlur = 0;
-    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 24px Inter"; ctx.fillText("START", W / 2, 442);
+  function drawGloves(time) {
+    const bob = reducedMotion ? 0 : Math.sin(time * 0.0022) * 5;
+    const leftX = width * 0.38;
+    const rightX = width * 0.62;
+    const baseY = height * 0.88 + bob;
+    drawGlove(leftX - state.leftGlove * 82, baseY - state.leftGlove * 170, -0.32, state.leftGlove);
+    drawGlove(rightX + state.rightGlove * 82, baseY - state.rightGlove * 170, 0.32, state.rightGlove);
   }
 
-  function drawHud() {
-    drawBar(44, 48, 330, 22, player.health, "#2563EB", "ALI MAMMADLI");
-    drawBar(586, 48, 330, 22, enemy.health, "#111827", roundNames[state.round - 1].toUpperCase());
-    ctx.fillStyle = "#FFFFFF";
-    roundedRect(ctx, 425, 36, 110, 48, 7); ctx.fill();
-    ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "900 16px Inter"; ctx.fillText(`ROUND ${state.round}`, 480, 55);
-    ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter"; ctx.fillText(String(Math.ceil(state.time)).padStart(2, "0"), 480, 80);
-    ctx.textAlign = "left"; ctx.fillStyle = "#FFFFFF";
-    roundedRect(ctx, 44, 92, 330, 16, 5); ctx.fill();
-    ctx.fillStyle = player.stamina < 25 ? "#6B7280" : "#2563EB";
-    roundedRect(ctx, 47, 95, 324 * player.stamina / 100, 10, 3); ctx.fill();
-    ctx.fillStyle = "#6B7280"; ctx.font = "800 11px Inter"; ctx.fillText(`STAMINA ${Math.ceil(player.stamina)}%`, 44, 124);
-
-    if (state.round === 2) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "800 14px Inter";
-      ctx.fillText(`TEAMWORK: ${state.sequence.map(shortName).join("  ")}`, 480, 143);
-      ctx.fillStyle = "#E5E7EB"; roundedRect(ctx, 380, 158, 200, 14, 7); ctx.fill();
-      ctx.fillStyle = "#2563EB"; roundedRect(ctx, 383, 161, 194 * state.teammate / 100, 8, 4); ctx.fill();
-      ctx.fillStyle = "#2563EB"; ctx.fillText(state.teammate >= 100 ? "T — TEAMMATE ASSIST!" : "FILL THE TEAMMATE METER", 480, 190);
-    }
-    if (state.round === 5 && state.neverGiveUp > 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter";
-      ctx.fillText(`NEVER GIVE UP! ${state.neverGiveUp.toFixed(1)}s`, 480, 145);
-    }
-  }
-
-  function drawFight() {
+  function drawGlove(x, y, rotation, extension) {
     ctx.save();
-    if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
-    drawRing();
-    drawFighter(player, true);
-    drawFighter(enemy, false);
-    if (enemy.windup) {
-      const data = enemyAttacks[enemy.windup.type];
-      ctx.textAlign = "center"; ctx.fillStyle = data.color; ctx.font = "900 20px system-ui";
-      ctx.fillText(`${enemy.windup.type.toUpperCase()} - GET READY!`, enemy.x, 215);
-    }
-
-    if (state.round === 4) {
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#6B7280"; ctx.font = "800 13px Inter"; ctx.fillText("PUNCH THE BUGS BEFORE THEY REACH YOU", 44, 145);
-      for (const bug of state.bugs) {
-        ctx.save(); ctx.translate(bug.x, bug.y); ctx.rotate(Math.sin(performance.now() * 0.01 + bug.x) * 0.2);
-        ctx.fillStyle = "#2563EB"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#2563EB"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(-18, -12); ctx.moveTo(8, -4); ctx.lineTo(18, -12); ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    drawHud();
-    if (state.round === 1) drawTutorial();
-    if (state.eventTextTime > 0 && state.round === 3) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 24px Inter";
-      ctx.fillText(state.eventText, W / 2, 220);
-    }
-    if (state.counterText > 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 42px Inter";
-      ctx.fillText("COUNTER!", W / 2, 185);
-    }
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    const gradient = ctx.createRadialGradient(-18, -18, 6, 0, 0, 62);
+    gradient.addColorStop(0, "#F04A54");
+    gradient.addColorStop(0.45, "#C82732");
+    gradient.addColorStop(1, "#6E1018");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 58, 72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(-18, -25, 18, 22, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#79151E";
+    ctx.beginPath();
+    ctx.moveTo(-40, 45);
+    ctx.quadraticCurveTo(-28, 94, 38, 105);
+    ctx.lineTo(58, 74);
+    ctx.quadraticCurveTo(22, 58, 40, 22);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
-
-    if (state.dark > 0) {
-      ctx.fillStyle = "rgba(229,231,235,0.96)"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#111827"; ctx.textAlign = "center"; ctx.font = "900 28px Inter";
-      ctx.fillText("LIGHTS OUT", W / 2, H / 2);
-    }
-    if (state.swapped > 0) {
-      ctx.fillStyle = "rgba(37,99,235,0.06)"; ctx.fillRect(0, 0, W, H);
-    }
-    if (state.glitch > 0) {
-      ctx.fillStyle = "rgba(37,99,235,0.20)";
-      for (let i = 0; i < 12; i++) ctx.fillRect(Math.random() * W, Math.random() * H, 40 + Math.random() * 180, 3 + Math.random() * 8);
-    }
-    if (state.flash > 0) {
-      ctx.fillStyle = `rgba(255,255,255,${state.flash * 3})`; ctx.fillRect(0, 0, W, H);
-    }
   }
 
-  function drawTutorial() {
-    const tips = [
-      "TIP 1: Press A / D or use the touch arrows to move.",
-      "TIP 2: Press J to jab.",
-      "TIP 3: Watch the tell, then press SHIFT to dodge.",
-      "TIP 4: Press S to block.",
-      "TIP 5: Try J - J - K for a combo!"
-    ];
-    ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
-    roundedRect(ctx, 215, 446, 530, 52, 8); ctx.fill();
-    ctx.fillStyle = "#2563EB"; ctx.font = "800 16px Inter";
-    ctx.fillText(tips[Math.min(tutorialProgress, tips.length - 1)], W / 2, 478);
-  }
-
-  function drawKnockdown() {
-    drawFight();
-    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 74px Inter";
-    ctx.fillText(String(Math.ceil(state.knockdown)), W / 2, 145);
-    ctx.fillStyle = "#111827"; ctx.font = "900 30px Inter"; ctx.fillText("KNOCKDOWN!", W / 2, 195);
-    ctx.fillStyle = "#2563EB"; ctx.font = "800 19px Inter";
-    ctx.fillText(`KEY SEQUENCE: ${state.recoveryKeys.map((key, i) => i < state.recoveryProgress ? `[${key}]` : key).join(" ")}`, W / 2, 250);
-  }
-
-  function drawEnded() {
-    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#111827"; ctx.font = "900 48px Inter";
-    ctx.fillText(state.result, W / 2, 190);
-    ctx.fillStyle = "#6B7280"; ctx.font = "800 18px Inter";
-    ctx.fillText("Retry this round and come back stronger.", W / 2, 240);
-    ctx.fillStyle = "#2563EB"; roundedRect(ctx, 365, 420, 230, 66, 8); ctx.fill();
-    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 24px Inter"; ctx.fillText("RETRY ROUND", W / 2, 462);
-  }
-
-  function drawCorner() {
-    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "800 16px Inter";
-    ctx.fillText(`CORNER — ROUND ${state.round} COMPLETE`, W / 2, 48);
-    ctx.fillStyle = "#111827"; ctx.font = "900 30px Inter";
-    ctx.fillText("STORY CARD UNLOCKED", W / 2, 90);
-    ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, 260, 112, 440, 118, 10); ctx.fill();
-    ctx.strokeStyle = "#E5E7EB"; ctx.stroke();
-    ctx.fillStyle = "#2563EB"; ctx.font = "900 13px Inter"; ctx.fillText(`CARD ${state.round} / 5`, W / 2, 140);
-    ctx.fillStyle = "#111827"; ctx.font = "700 16px Inter";
-    const text = cards[state.round - 1];
-    const words = text.split(" ");
-    let line = "", lines = [], y = 168;
-    for (const word of words) {
-      if (ctx.measureText(`${line} ${word}`).width > 390) { lines.push(line); line = word; }
-      else line += ` ${word}`;
+  function drawImpacts(dt) {
+    for (let i = state.impacts.length - 1; i >= 0; i--) {
+      const impact = state.impacts[i];
+      impact.life -= dt * 1.45;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, impact.life);
+      ctx.fillStyle = "#FFF4C2";
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 2;
+      ctx.font = `900 ${26 + (1 - impact.life) * 10}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.shadowColor = "#D4AF37";
+      ctx.shadowBlur = 12;
+      ctx.strokeText(impact.word, impact.x, impact.y - (1 - impact.life) * 28);
+      ctx.fillText(impact.word, impact.x, impact.y - (1 - impact.life) * 28);
+      ctx.restore();
+      if (impact.life <= 0) state.impacts.splice(i, 1);
     }
-    lines.push(line);
-    lines.forEach((item, i) => ctx.fillText(item.trim(), W / 2, y + i * 23));
 
-    if (state.round === 4) {
-      ctx.fillStyle = "#2563EB"; ctx.font = "800 14px Inter"; ctx.fillText("OPEN PROJECTS →", W / 2, 215);
-    }
-    ctx.fillStyle = "#6B7280"; ctx.font = "800 16px Inter";
-    ctx.fillText("CHOOSE ONE UPGRADE", W / 2, 272);
-    const options = [
-      ["+POWER", "+12% hit damage"],
-      ["FASTER STAMINA", "+4 stamina/sec"],
-      ["FASTER BLOCK", "Take less damage"]
-    ];
-    options.forEach((option, i) => {
-      const x = 100 + i * 280;
-      ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, x, 310, 240, 150, 8); ctx.fill();
-      ctx.strokeStyle = i === state.cornerChoice ? "#2563EB" : "#E5E7EB";
+    for (let i = state.sparks.length - 1; i >= 0; i--) {
+      const spark = state.sparks[i];
+      spark.life -= dt;
+      spark.x += spark.vx * dt;
+      spark.y += spark.vy * dt;
+      spark.vy += 170 * dt;
+      ctx.globalAlpha = Math.max(0, spark.life);
+      ctx.strokeStyle = i % 2 ? "#FFFFFF" : "#D4AF37";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(spark.x, spark.y);
+      ctx.lineTo(spark.x - spark.vx * 0.04, spark.y - spark.vy * 0.04);
       ctx.stroke();
-      ctx.fillStyle = "#2563EB"; ctx.font = "900 20px Inter"; ctx.fillText(option[0], x + 120, 352);
-      ctx.fillStyle = "#111827"; ctx.font = "700 14px Inter"; ctx.fillText(option[1], x + 120, 392);
-      ctx.fillStyle = "#2563EB"; ctx.font = "800 12px Inter"; ctx.fillText("SELECT", x + 120, 432);
-    });
+      if (spark.life <= 0) state.sparks.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
-  function drawChampion() {
-    ctx.fillStyle = "#FAFAF9"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = "#2563EB"; ctx.font = "900 72px Inter";
-    ctx.fillText("CHAMPION", W / 2, 95);
-    ctx.fillStyle = "#6B7280"; ctx.font = "800 14px Inter";
-    ctx.fillText("CAREER STORY — 5 CARDS", W / 2, 125);
-    cards.forEach((card, i) => {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const x = col === 0 ? 120 : col === 1 ? 360 : 600;
-      const y = 155 + row * 150;
-      ctx.fillStyle = "#FFFFFF"; roundedRect(ctx, x, y, 240, 125, 8); ctx.fill();
-      ctx.strokeStyle = "#E5E7EB"; ctx.stroke();
-      ctx.fillStyle = "#2563EB"; ctx.font = "900 12px Inter"; ctx.fillText(`CARD ${i + 1}`, x + 120, y + 24);
-      ctx.fillStyle = "#111827"; ctx.font = "700 12px Inter";
-      const words = card.split(" "); let line = "", lines = [];
-      for (const word of words) {
-        if (ctx.measureText(`${line} ${word}`).width > 210) { lines.push(line); line = word; }
-        else line += ` ${word}`;
-      }
-      lines.push(line);
-      lines.slice(0, 4).forEach((item, lineIndex) => ctx.fillText(item.trim(), x + 120, y + 50 + lineIndex * 16));
-    });
+  function drawBelt() {
+    if (!state.beltDrop) return;
+    const progress = Math.min(1, state.beltDrop);
+    const y = -180 + progress * (height * 0.18 + 180);
+    ctx.save();
+    ctx.translate(width * 0.5, y);
+    ctx.fillStyle = "#D4AF37";
+    rounded(ctx, -145, 0, 290, 58, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#FFF1A8";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "#FFF";
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(48, -20);
+    ctx.lineTo(58, 12);
+    ctx.lineTo(35, 58);
+    ctx.lineTo(0, 38);
+    ctx.lineTo(-35, 58);
+    ctx.lineTo(-58, 12);
+    ctx.lineTo(-48, -20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#D4AF37";
+    ctx.beginPath();
+    ctx.arc(0, 12, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.font = "900 24px Inter";
+    ctx.textAlign = "center";
+    ctx.fillText("★", 0, 21);
+    ctx.restore();
   }
 
-  function render() {
-    ctx.clearRect(0, 0, W, H); ctx.textAlign = "left";
-    if (state.mode === "start") drawStart();
-    else if (state.mode === "fight") drawFight();
-    else if (state.mode === "knockdown") drawKnockdown();
-    else if (state.mode === "corner") drawCorner();
-    else if (state.mode === "champion") drawChampion();
-    else drawEnded();
+  function drawConfetti(dt) {
+    for (const piece of state.confetti) {
+      piece.x += piece.vx * dt;
+      piece.y += piece.vy * dt;
+      piece.rotation += piece.spin * dt;
+      if (piece.y > height + 20) piece.y = -20;
+      ctx.save();
+      ctx.translate(piece.x, piece.y);
+      ctx.rotate(piece.rotation);
+      ctx.fillStyle = piece.color;
+      ctx.fillRect(-4, -7, 8, 14);
+      ctx.restore();
+    }
   }
 
-  function loop(now) {
-    const dt = Math.min((now - lastTime) / 1000, 0.034);
-    lastTime = now;
-    update(dt);
-    render();
+  function update(dt, time) {
+    const stiffness = reducedMotion ? 18 : 34;
+    const damping = reducedMotion ? 8 : 5;
+    state.bagVelocity += -state.bagAngle * stiffness * dt;
+    state.bagVelocity *= Math.exp(-damping * dt);
+    state.bagAngle += state.bagVelocity * dt;
+    state.shake = Math.max(0, state.shake - 18 * dt);
+    state.leftGlove = Math.max(0, state.leftGlove - dt * 3.4);
+    state.rightGlove = Math.max(0, state.rightGlove - dt * 3.4);
+    if (state.beltDrop && state.beltDrop < 1) state.beltDrop = Math.min(1, state.beltDrop + dt * 0.7);
+  }
+
+  function render(dt, time) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.save();
+    if (state.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    }
+    drawGym(time);
+    drawBag();
+    drawGloves(time);
+    drawImpacts(dt);
+    drawBelt();
+    drawConfetti(dt);
+    ctx.restore();
+  }
+
+  function loop(time) {
+    const dt = Math.min((time - lastTime) / 1000, 0.034);
+    lastTime = time;
+    update(dt, time);
+    render(dt, time);
     requestAnimationFrame(loop);
   }
 
-  canvas.addEventListener("pointerdown", (event) => {
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * W / rect.width;
-    const y = (event.clientY - rect.top) * H / rect.height;
-    if (state.mode === "start" && x > 365 && x < 595 && y > 400 && y < 466) startGame();
-    if (state.mode === "ended" && x > 365 && x < 595 && y > 420 && y < 486) resetRound();
-    if (state.mode === "corner") {
-      for (let i = 0; i < 3; i++) {
-        const boxX = 100 + i * 280;
-        if (x > boxX && x < boxX + 240 && y > 310 && y < 460) chooseUpgrade(i);
-      }
-      if (state.round === 4 && x > 350 && x < 610 && y > 198 && y < 218) {
-        window.location.href = "projects.html";
-      }
-    }
+  document.querySelector(".arena-canvas-wrap").addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".story-card")) punch();
   });
-
   window.addEventListener("keydown", (event) => {
-    const key = event.key.toLowerCase();
-    if (["a", "d", "s", "j", "k", "l", "shift", "t", "arrowleft", "arrowright"].includes(key)) event.preventDefault();
-    keys[key] = true;
-    if (event.repeat) return;
-    const normalized = key === "shift" ? "shift" : key;
-    if (state.mode === "knockdown") {
-      if (normalized === "j") recoveryKey("J");
-      if (normalized === "k") recoveryKey("K");
-      if (normalized === "l") recoveryKey("L");
-      return;
+    if (event.code === "Space") {
+      event.preventDefault();
+      if (!event.repeat) punch();
     }
-    if (normalized === "j") playerAttack("jab");
-    if (normalized === "k") playerAttack("hook");
-    if (normalized === "l") playerAttack("uppercut");
-    if (normalized === "shift") dodge();
-    if (normalized === "t") teammateAssist();
   });
-  window.addEventListener("keyup", (event) => {
-    keys[event.key.toLowerCase()] = false;
+  document.querySelector(".restart-button").addEventListener("click", restart);
+  document.querySelector(".skip-button").addEventListener("click", skipToFinale);
+  document.querySelector(".sound-toggle").addEventListener("click", (event) => {
+    state.muted = !state.muted;
+    event.currentTarget.textContent = state.muted ? "Sound: Off" : "Sound: On";
+    event.currentTarget.setAttribute("aria-pressed", String(!state.muted));
+  });
+  document.querySelector(".modal-close").addEventListener("click", closeCard);
+  document.querySelector(".card-modal").addEventListener("click", (event) => {
+    if (event.target.classList.contains("card-modal")) closeCard();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeCard();
   });
 
-  document.querySelectorAll("[data-action]").forEach((button) => {
-    const action = button.dataset.action;
-    const press = (event) => {
-      event.preventDefault(); button.classList.add("pressed");
-      if (action === "left") keys.a = true;
-      if (action === "right") keys.d = true;
-      if (action === "block") keys.s = true;
-      if (action === "jab") playerAttack("jab");
-      if (action === "hook") playerAttack("hook");
-      if (action === "uppercut") playerAttack("uppercut");
-      if (action === "dodge") dodge();
-      if (action === "assist") teammateAssist();
-      if (action === "jab" || action === "hook" || action === "uppercut") {
-        if (state.mode === "knockdown") recoveryKey(action === "jab" ? "J" : action === "hook" ? "K" : "L");
+  document.querySelectorAll(".story-card").forEach((card) => {
+    card.addEventListener("click", () => openCard(card));
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openCard(card);
       }
-    };
-    const release = (event) => {
-      event.preventDefault(); button.classList.remove("pressed");
-      if (action === "left") keys.a = false;
-      if (action === "right") keys.d = false;
-      if (action === "block") keys.s = false;
-    };
-    button.addEventListener("pointerdown", press);
-    button.addEventListener("pointerup", release);
-    button.addEventListener("pointerleave", release);
-    button.addEventListener("pointercancel", release);
+    });
+    card.addEventListener("mousemove", (event) => {
+      if (reducedMotion) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty("--tilt-x", `${-y * 10}deg`);
+      card.style.setProperty("--tilt-y", `${x * 10}deg`);
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+    });
   });
 
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    createDust();
+  });
+
+  resizeCanvas();
+  createDust();
+  updateProgress();
   requestAnimationFrame(loop);
 })();

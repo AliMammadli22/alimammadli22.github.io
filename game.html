@@ -32,23 +32,61 @@
 
   <main class="game-main">
     <section class="arena-shell" aria-label="Career fight game">
-      <canvas id="fight-canvas" width="960" height="540" aria-label="Boxing mini-game"></canvas>
-      <div class="touch-controls" aria-label="Touch controls">
-        <div class="touch-movement">
-          <button type="button" data-action="left" aria-label="Move left">A</button>
-          <button type="button" data-action="right" aria-label="Move right">D</button>
+      <div class="game-toolbar">
+        <div class="progress-wrap">
+          <span class="progress-label">Chapter 1 / 5</span>
+          <div class="progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <div class="progress-fill"></div>
+          </div>
         </div>
-        <div class="touch-actions">
-          <button type="button" data-action="block" aria-label="Block">S</button>
-          <button type="button" data-action="dodge" aria-label="Dodge">Shift</button>
-          <button type="button" data-action="assist" aria-label="Teammate assist">T</button>
-          <button type="button" class="jab" data-action="jab" aria-label="Jab">J</button>
-          <button type="button" class="hook" data-action="hook" aria-label="Hook">K</button>
-          <button type="button" class="uppercut" data-action="uppercut" aria-label="Uppercut">L</button>
+        <div class="toolbar-actions">
+          <button class="game-button sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
+          <button class="game-button skip-button" type="button">Skip - show all chapters</button>
+          <button class="game-button restart-button" type="button">Restart</button>
+        </div>
+      </div>
+      <div class="arena-canvas-wrap">
+        <canvas id="fight-canvas" width="960" height="540" aria-label="Punching bag story"></canvas>
+        <div class="chapter-toast" aria-live="polite"></div>
+        <div class="story-wall" aria-label="Unlocked story chapters">
+          <article class="story-card hidden" data-chapter="1" tabindex="0" role="button" aria-label="Open Education card">
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🎓</span></div><h3 class="card-title">Education</h3>
+          </article>
+          <article class="story-card hidden" data-chapter="2" tabindex="0" role="button" aria-label="Open Volunteering card">
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🗣️</span></div><h3 class="card-title">Volunteering</h3>
+          </article>
+          <article class="story-card hidden" data-chapter="3" tabindex="0" role="button" aria-label="Open Work card">
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🧭</span></div><h3 class="card-title">Work</h3>
+          </article>
+          <article class="story-card hidden" data-chapter="4" tabindex="0" role="button" aria-label="Open Projects card">
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">💻</span></div><h3 class="card-title">Projects</h3>
+          </article>
+          <article class="story-card hidden" data-chapter="5" tabindex="0" role="button" aria-label="Open Boxing and Games card">
+            <span class="card-pin"></span><div class="card-photo"><span class="card-icon">🥊</span></div><h3 class="card-title">Boxing &amp; Games</h3>
+          </article>
+        </div>
+        <div class="finale" aria-live="polite">
+          <h2>That's my story so far!</h2>
+          <div class="finale-actions">
+            <a class="button button-primary" href="about.html">About Me</a>
+            <a class="button button-secondary" href="projects.html">My Projects</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
+
+  <div class="card-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button class="modal-close" type="button" aria-label="Close card">×</button>
+      <div class="modal-photo"><span class="modal-icon">🎓</span></div>
+      <div class="modal-copy">
+        <h2 class="modal-title" id="modal-title">Education</h2>
+        <p class="modal-text"></p>
+        <a class="modal-project-link" href="projects.html" hidden>View projects</a>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container footer-inner">

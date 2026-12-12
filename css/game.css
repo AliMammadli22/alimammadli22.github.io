@@ -1,88 +1,356 @@
-.game-page {
-  background: var(--background);
-  color: var(--text);
+.game-page,
+.game-page main {
+  background: #090B0E;
+  color: #F8FAFC;
 }
 .game-page .site-header {
   background: rgba(250, 250, 249, 0.82);
   border-bottom-color: var(--border);
 }
-.game-page .brand-mark {
-  background: var(--accent);
-  color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18);
-}
-.game-page .nav-link { color: var(--muted); }
-.game-page .nav-link:hover, .game-page .nav-link.active { color: var(--accent); }
-.game-page .nav-link::after { background: var(--accent); }
-.game-page .nav-toggle span { background: var(--text); }
-.game-page .nav-links { background: rgba(255, 255, 255, 0.98); border-color: var(--border); }
 .game-main {
-  display: grid;
-  place-items: center;
-  padding: 28px 16px;
-  background: var(--background);
+  min-height: calc(100vh - 170px);
+  padding: 18px;
+  background: #090B0E;
 }
 .arena-shell {
-  width: min(1120px, 100%);
-  padding: 12px;
-  border: 1px solid var(--border);
+  width: min(1180px, 100%);
+  margin-inline: auto;
+}
+.game-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin-bottom: 10px;
+  color: #E5E7EB;
+}
+.progress-wrap {
+  flex: 1;
+  max-width: 520px;
+}
+.progress-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #F8FAFC;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.progress-track {
+  height: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #B91C1C, #D4AF37);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.34);
+  transition: width 420ms cubic-bezier(.2,.8,.2,1);
+}
+.toolbar-actions { display: flex; gap: 8px; }
+.game-button {
+  min-height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #F8FAFC;
+  padding: 8px 12px;
+  font: 800 0.78rem/1 "Inter", sans-serif;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+.game-button:hover { border-color: #D4AF37; background: rgba(212, 175, 55, 0.12); transform: translateY(-1px); }
+
+.arena-canvas-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 540px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
-  background: var(--card);
-  box-shadow: var(--shadow);
+  background: #090B0E;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+  cursor: crosshair;
+  isolation: isolate;
 }
 #fight-canvas {
   width: 100%;
-  height: auto;
+  height: 540px;
   display: block;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
+  border: 0;
+  background: transparent;
   touch-action: manipulation;
 }
-.touch-controls {
-  display: none;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  user-select: none;
-  touch-action: none;
+.chapter-toast {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 8;
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 999px;
+  background: rgba(9, 11, 14, 0.92);
+  color: #F7D774;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: 300ms ease;
+  pointer-events: none;
 }
-.touch-movement, .touch-actions { display: flex; gap: 8px; }
-.touch-controls button {
-  width: 52px;
-  height: 52px;
+.chapter-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.story-wall {
+  position: absolute;
+  z-index: 5;
+  right: 22px;
+  top: 68px;
+  width: 210px;
+  height: calc(100% - 86px);
+  pointer-events: none;
+}
+.story-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: absolute;
+  width: 190px;
+  min-height: 155px;
+  opacity: 1;
+  transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotate(var(--card-r, 0deg));
+  transform-style: preserve-3d;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+  border-radius: 4px;
+  background: #F8F5EA;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  padding: 10px 10px 12px;
+  color: #111827;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.story-card.hidden { display: none; }
+.story-card:hover {
+  z-index: 10;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 20px rgba(212, 175, 55, 0.12);
+}
+.story-card:nth-of-type(1) { --card-r: -4deg; left: 2px; top: 0; }
+.story-card:nth-of-type(2) { --card-r: 3deg; right: 0; top: 82px; }
+.story-card:nth-of-type(3) { --card-r: -2deg; left: 8px; top: 164px; }
+.story-card:nth-of-type(4) { --card-r: 4deg; right: -4px; top: 246px; }
+.story-card:nth-of-type(5) { --card-r: -3deg; left: 2px; top: 328px; }
+.story-card.unlocking {
+  animation: card-flight 1.35s cubic-bezier(.2,.75,.2,1) both;
+}
+.story-card.unlocking::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.9) 45%, transparent 68%);
+  transform: translateX(-130%);
+  animation: card-glint 900ms 350ms ease both;
+  pointer-events: none;
+}
+.card-pin {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: -9px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border: 2px solid #8A6B18;
+  border-radius: 50%;
+  background: #D4AF37;
+  box-shadow: 0 2px 5px rgba(0,0,0,.45);
+  animation: pin-drop 900ms 250ms cubic-bezier(.2,.8,.2,1) both;
+}
+.card-photo {
+  position: relative;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #FFF 0%, #FFF3D6 100%);
+  animation: photo-develop 1.8s 300ms ease both;
+  filter: sepia(.28) saturate(.75);
+}
+.card-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(37,99,235,.12), rgba(212,175,55,.12));
+  mix-blend-mode: multiply;
+}
+.card-icon {
+  position: relative;
+  z-index: 2;
+  font-size: 3rem;
+  filter: drop-shadow(0 8px 10px rgba(17,24,39,.12));
+}
+.card-title {
+  margin: 8px 2px 0;
+  text-align: center;
+  color: #111827;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.finale {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(circle at 50% 38%, rgba(255,248,220,.18), transparent 32%), rgba(9,11,14,.74);
+  backdrop-filter: blur(5px);
+  transition: 500ms ease;
+  text-align: center;
+}
+.finale.show { opacity: 1; visibility: visible; }
+.finale h2 {
+  margin: 0;
+  color: #FFF4C2;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-shadow: 0 8px 28px rgba(212,175,55,.22);
+}
+.finale-actions { display: flex; justify-content: center; gap: 10px; }
+.finale-actions .button { min-width: 140px; }
+
+.card-modal {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  background: rgba(9,11,14,.72);
+  backdrop-filter: blur(12px);
+  transition: 260ms ease;
+}
+.card-modal.open { opacity: 1; visibility: visible; }
+.modal-card {
+  position: relative;
+  width: min(430px, calc(100% - 32px));
+  transform: scale(.72) rotate(-3deg);
+  border: 12px solid #F8F5EA;
+  border-radius: 6px;
+  background: #F8F5EA;
+  color: #111827;
+  box-shadow: 0 30px 80px rgba(0,0,0,.48);
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1);
+}
+.card-modal.open .modal-card { transform: scale(1) rotate(0); }
+.modal-close {
+  position: absolute;
+  z-index: 4;
+  right: -18px;
+  top: -18px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--text);
-  font: 800 0.78rem/1 "Inter", sans-serif;
-  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 1.2rem;
+  cursor: pointer;
 }
-.touch-controls button:active,
-.touch-controls button.pressed {
-  transform: translateY(2px);
-  background: var(--accent);
-  color: #FFFFFF;
-  border-color: var(--accent);
+.modal-photo {
+  height: 230px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #EFF6FF, #FFF3D6);
+  filter: sepia(.12);
 }
-.touch-controls .hook { background: var(--accent-light); }
-.touch-controls .uppercut { border-color: #BFDBFE; }
-.game-page .site-footer { background: var(--card); border-top-color: var(--border); }
-.game-page .footer-inner p { color: var(--muted); }
-.game-page .github-link { border-color: var(--border); color: var(--text); }
-.game-page .github-link:hover { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+.modal-icon { font-size: 7rem; filter: drop-shadow(0 10px 16px rgba(17,24,39,.15)); }
+.modal-copy { padding: 18px 8px 8px; text-align: center; }
+.modal-title { margin: 0 0 8px; font-size: 1.25rem; }
+.modal-text { margin: 0 auto 10px; color: #6B7280; font-size: 0.92rem; line-height: 1.55; }
+.modal-project-link { color: #2563EB; font-weight: 800; text-decoration: none; }
+
+@keyframes card-flight {
+  0% { opacity: 0; transform: perspective(700px) translate(-300px, 240px) rotateZ(-18deg) rotateY(-55deg) scale(.35); }
+  55% { opacity: 1; transform: perspective(700px) translate(-20px, -16px) rotateZ(8deg) rotateY(12deg) scale(1.08); }
+  78% { transform: perspective(700px) translate(4px, 8px) rotateZ(-3deg) rotateY(-4deg) scale(.98); }
+  100% { opacity: 1; transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotate(var(--card-r, 0deg)) scale(1); }
+}
+@keyframes pin-drop {
+  0% { transform: translate(-50%, -90px); opacity: 0; }
+  70% { transform: translate(-50%, 4px); opacity: 1; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes card-glint {
+  to { transform: translateX(130%); }
+}
+@keyframes photo-develop {
+  0% { opacity: .15; filter: grayscale(1) brightness(1.8) sepia(0); }
+  55% { opacity: .65; filter: grayscale(.35) brightness(1.12) sepia(.45); }
+  100% { opacity: 1; filter: grayscale(0) brightness(1) sepia(.28) saturate(.75); }
+}
 
 @media (max-width: 800px) {
-  .game-main { padding: 12px 8px 18px; }
-  .arena-shell { padding: 6px; }
-  .touch-controls { display: flex; }
-  .touch-movement { flex-direction: column; }
-  .touch-controls button { width: 48px; height: 48px; }
-  .touch-actions { justify-content: flex-end; flex-wrap: wrap; max-width: 240px; }
+  .game-main { min-height: auto; padding: 12px 8px 18px; }
+  .arena-canvas-wrap { min-height: 560px; }
+  #fight-canvas { height: 420px; }
+  .story-wall {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+    background: #090B0E;
+    pointer-events: auto;
+  }
+  .story-card,
+  .story-card:nth-of-type(n) {
+    position: relative;
+    width: 100%;
+    min-height: 184px;
+    left: auto;
+    right: auto;
+    top: auto;
+  }
+  .card-photo { height: 118px; }
+  .card-icon { font-size: 3.5rem; }
+  .game-toolbar { align-items: flex-end; }
+  .toolbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .finale-actions { flex-direction: column; }
+  .finale-actions .button { min-width: 180px; }
 }
 @media (max-width: 480px) {
-  .touch-controls button { width: 44px; height: 44px; font-size: 0.68rem; }
-  .touch-actions { max-width: 210px; }
-  .touch-movement { gap: 6px; }
+  .game-toolbar { align-items: stretch; flex-direction: column; }
+  .toolbar-actions { width: 100%; }
+  .toolbar-actions .game-button { flex: 1; }
+  .story-wall { grid-template-columns: 1fr; }
+  .story-card { max-width: 220px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-card, .story-card.unlocking, .story-card.unlocking::after,
+  .card-pin, .card-photo, .modal-card, .finale {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .story-card.unlocking { opacity: 1; }
 }

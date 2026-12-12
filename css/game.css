@@ -86,6 +86,13 @@
   border: 0;
   background: transparent;
   touch-action: manipulation;
+  image-rendering: pixelated;
+}
+.image-credits {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
 }
 .chapter-toast {
   position: absolute;
